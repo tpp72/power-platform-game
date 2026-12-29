@@ -1,150 +1,254 @@
-.page {
-  --background: #fafafa;
-  --foreground: #fff;
-
-  --text-primary: #000;
-  --text-secondary: #666;
-
-  --button-primary-hover: #383838;
-  --button-secondary-hover: #f2f2f2;
-  --button-secondary-border: #ebebeb;
-
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-geist-sans);
-  background-color: var(--background);
+.hero {
+  overflow: hidden;
+  background: var(--grass);
 }
 
-.main {
-  display: flex;
-  flex: 1;
-  width: 100%;
-  max-width: 800px;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  background-color: var(--foreground);
-  padding: 120px 60px;
+.heroInner {
+  display: grid;
+  gap: 32px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 20px 40px;
 }
 
-.intro {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  gap: 24px;
+.gameName {
+  font-weight: 600;
 }
 
 .intro h1 {
-  max-width: 320px;
-  font-size: 40px;
-  font-weight: 600;
-  line-height: 48px;
-  letter-spacing: -2.4px;
-  text-wrap: balance;
-  color: var(--text-primary);
+  margin-top: 8px;
+  font-size: clamp(2.25rem, 1.5rem + 3.4vw, 3.75rem);
+  line-height: 1.25;
 }
 
-.intro p {
-  max-width: 440px;
-  font-size: 18px;
-  line-height: 32px;
-  text-wrap: balance;
-  color: var(--text-secondary);
+.lead {
+  max-width: 34em;
+  margin-top: 16px;
+  font-size: 1.125rem;
 }
 
-.intro a {
-  font-weight: 500;
-  color: var(--text-primary);
-}
-
-.ctas {
-  display: flex;
-  flex-direction: row;
-  width: 100%;
-  max-width: 440px;
-  gap: 16px;
-  font-size: 14px;
-}
-
-.ctas a {
-  display: flex;
-  justify-content: center;
+.cta {
+  display: inline-flex;
   align-items: center;
-  height: 40px;
-  padding: 0 16px;
-  border-radius: 128px;
-  border: 1px solid transparent;
-  transition: 0.2s;
-  cursor: pointer;
-  width: fit-content;
-  font-weight: 500;
+  min-height: 52px;
+  margin-top: 24px;
+  padding: 8px 24px;
+  border-radius: 12px;
+  color: #fff;
+  background: var(--ink);
+  font-family: var(--font-display), sans-serif;
+  transition: background 0.15s;
 }
 
-a.primary {
-  background: var(--text-primary);
-  color: var(--background);
-  gap: 8px;
+.cta:hover {
+  background: #24594a;
 }
 
-a.secondary {
-  border-color: var(--button-secondary-border);
+.status {
+  margin-top: 12px;
 }
 
-/* Enable hover only on non-touch devices */
-@media (hover: hover) and (pointer: fine) {
-  a.primary:hover {
-    background: var(--button-primary-hover);
-    border-color: transparent;
+.section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 64px 20px;
+}
+
+.section h2 {
+  font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.25rem);
+}
+
+.sectionLead {
+  margin-top: 8px;
+  color: var(--ink-soft);
+}
+
+.worlds {
+  display: grid;
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.world {
+  --color: var(--bi);
+  --tint: #fff6dc;
+
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  scroll-margin-top: 24px;
+  border-radius: 16px;
+  background: var(--tint);
+}
+
+.world[data-world="power-apps"] {
+  --color: var(--apps);
+  --tint: #ffecef;
+}
+
+.world[data-world="power-automate"] {
+  --color: var(--automate);
+  --tint: #e6f1ff;
+}
+
+.world:target {
+  outline: 3px solid var(--ink);
+}
+
+.world header {
+  padding: 16px 20px;
+  background: var(--color);
+}
+
+.world h3 {
+  font-size: 1.5rem;
+}
+
+.district {
+  font-weight: 600;
+}
+
+.story {
+  padding: 20px 20px 0;
+}
+
+/* ด่านเรียงบนถนนเส้นเดียวกัน จบที่บอส */
+.stages {
+  padding: 20px;
+  list-style: none;
+  counter-reset: stage;
+}
+
+.stages li {
+  position: relative;
+  min-height: 48px;
+  padding: 3px 0 12px 48px;
+  counter-increment: stage;
+}
+
+.stages li::before {
+  content: counter(stage);
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  font-family: var(--font-display), sans-serif;
+  line-height: 1;
+}
+
+.stages li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 34px;
+  bottom: 0;
+  left: 15px;
+  width: 4px;
+  background: var(--color);
+}
+
+.stages .boss {
+  min-height: 34px;
+  padding-bottom: 0;
+}
+
+.stages .boss::before {
+  content: "★" / "";
+  color: #fff;
+  background: var(--ink);
+}
+
+.how {
+  background: var(--path);
+}
+
+.steps {
+  display: grid;
+  gap: 28px;
+  margin-top: 32px;
+  list-style: none;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 16px;
+}
+
+.steps h3 {
+  font-size: 1.25rem;
+}
+
+.icon {
+  width: 64px;
+  height: 64px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.footer {
+  padding: 28px 20px;
+  color: #fff;
+  background: var(--ink);
+}
+
+.footer p {
+  max-width: 1160px;
+  margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+  .worlds {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
   }
 
-  a.secondary:hover {
-    background: var(--button-secondary-hover);
-    border-color: transparent;
+  .world h3 {
+    font-size: 1.1875rem;
+  }
+
+  .steps {
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
-@media (max-width: 600px) {
-  .main {
-    padding: 48px 24px;
+@media (min-width: 1024px) {
+  .heroInner {
+    grid-template-columns: 5fr 6fr;
+    align-items: center;
+    gap: 48px;
+    padding-block: 40px;
   }
 
-  .intro {
-    gap: 16px;
+  .section {
+    padding-block: 88px;
   }
 
-  .intro h1 {
-    font-size: 32px;
-    line-height: 40px;
-    letter-spacing: -1.92px;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  .logo {
-    filter: invert();
+  .world h3 {
+    font-size: 1.5rem;
   }
 
-  .page {
-    --background: #000;
-    --foreground: #000;
+  .steps {
+    grid-template-columns: repeat(4, 1fr);
+  }
 
-    --text-primary: #ededed;
-    --text-secondary: #999;
-
-    --button-primary-hover: #ccc;
-    --button-secondary-hover: #1a1a1a;
-    --button-secondary-border: #1a1a1a;
+  .steps li {
+    grid-template-columns: 1fr;
   }
 }
 
-.code {
-  font-family: var(--font-geist-mono);
-  font-size: 0.9em;
-  background: color-mix(in srgb, currentColor 8%, transparent);
-  padding: 0.1em 0.4em;
-  border-radius: 6px;
+@media (prefers-reduced-motion: reduce) {
+  .cta {
+    transition: none;
+  }
 }
