@@ -15,7 +15,7 @@ export default function Home() {
         />
         <div className={styles.intro}>
           <h1>
-            ฟหกฟหกฟหกฟหก{" "}
+            To get started, edit the{" "}
             <code className={styles.code}>page.tsx</code> file.
           </h1>
           <p>
