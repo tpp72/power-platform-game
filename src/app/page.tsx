@@ -122,7 +122,7 @@ export default function Home() {
 
       <footer className={styles.footer}>
         <p>
-          เกมนี้ไม่ใช่ผลิตภัณฑ์ของ Microsoft หน้าจอในเกมเป็นแบบจำลอง
+          เกมนี้ไม่ใช่ผลิตภัณฑ์ของ Microso555ft หน้าจอในเกมเป็นแบบจำลอง
           เล่นได้โดยไม่ต้องมีบัญชี Power Platform
         </p>
       </footer>
