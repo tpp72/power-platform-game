@@ -24,6 +24,7 @@
 .lead {
   max-width: 34em;
   margin-top: 16px;
+  font-family: var(--font-google-sans), sans-serif;
   font-size: 1.125rem;
 }
 
@@ -60,6 +61,7 @@
 
 .sectionLead {
   margin-top: 8px;
+  font-family: var(--font-google-sans), sans-serif;
   color: var(--ink-soft);
 }
 
