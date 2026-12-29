@@ -12,6 +12,8 @@
   --bi: #ffc53d;
   --apps: #f57389;
   --automate: #5a9ff7;
+
+  --font-line-seed: "LINE Seed Sans TH", sans-serif;
 }
 
 html {
@@ -43,6 +45,15 @@ h3 {
   font-weight: 500;
   line-height: 1.35;
   text-wrap: balance;
+}
+
+h1 {
+  font-family: var(--font-line-seed);
+  font-weight: 700;
+}
+
+h2 {
+  font-family: var(--font-google-sans), sans-serif;
 }
 
 a {

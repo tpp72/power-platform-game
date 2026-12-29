@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Anuphan, Mitr } from "next/font/google";
+import { googleSans } from "./fonts";
 import "./globals.css";
 
 const display = Mitr({
@@ -25,7 +26,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="th" className={`${display.variable} ${body.variable}`}>
+    <html lang="th" className={`${display.variable} ${body.variable} ${googleSans.variable}`}>
       <body>{children}</body>
     </html>
   );
