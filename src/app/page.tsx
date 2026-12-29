@@ -15,7 +15,7 @@ export default function Home() {
         />
         <div className={styles.intro}>
           <h1>
-            {" "}
+            ฟหกฟหกฟหกฟหก{" "}
             <code className={styles.code}>page.tsx</code> file.
           </h1>
           <p>
@@ -52,7 +52,7 @@ export default function Home() {
               width={16}
               height={14}
             />
-            kuy
+            Deploy Now
           </a>
           <a
             className={styles.secondary}
