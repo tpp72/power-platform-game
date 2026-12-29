@@ -13,16 +13,17 @@ Requirement → System Design → UI/UX → Development → Integration → Test
 - Requirement และ System Design
 - Cluster `game-dev` บน Atlas รุ่น Free ที่สิงคโปร์ ใช้พัฒนาเท่านั้น ข้อจำกัดอยู่ใน System Design หัวข้อ 9.1
 - ฐานข้อมูล `game_dev` มี 29 คอลเลกชัน พร้อมกฎตรวจข้อมูลและดัชนี ผ่านการทดสอบทั้งในเครื่องและบน Atlas
-- โปรเจกต์ Next.js ซึ่งหน้าเว็บยังเป็นหน้าเริ่มต้น
+- โปรเจกต์ Next.js และหน้าแรกแบบแผนที่เมืองจากทีม Frontend
 - ตั้ง Git และเชื่อม GitHub แล้วที่ [tpp72/power-platform-game](https://github.com/tpp72/power-platform-game)
-- เว็บต่อฐานข้อมูลผ่าน `src/db/app.ts` และตรวจได้ที่ `GET /api/v1/health` ส่วน `vercel.json` ตั้งภูมิภาคสิงคโปร์ เว็บอยู่ที่ [power-platform-game.vercel.app](https://power-platform-game.vercel.app) แต่ยังต่อ Atlas ไม่ติด
+- เว็บต่อฐานข้อมูลผ่าน `src/db/app.ts` และตรวจได้ที่ `GET /api/v1/health` ส่วน `vercel.json` ตั้งภูมิภาคสิงคโปร์ เว็บอยู่ที่ [power-platform-game.vercel.app](https://power-platform-game.vercel.app) และต่อ Atlas ได้แล้ว
+- เว็บบน Vercel ใช้ผู้ใช้ฐานข้อมูลที่มี Custom Role `webApp`: อ่านและเพิ่มได้ทุกคอลเลกชัน แก้ได้ 27 คอลเลกชัน ยกเว้น `point_ledger` กับ `audit_log` และลบถาวรไม่ได้ ถ้าเพิ่มคอลเลกชันใหม่ ต้องเพิ่มชื่อในสิทธิ์ `update` ของ Role นี้ด้วย
 
 ## ยังไม่ได้ทำ เรียงตามลำดับที่แนะนำ
 
 ผู้ใช้สั่งพักไว้ก่อน ให้ถามก่อนเริ่มข้อแรก
 
 1. ชั้นเข้าถึงข้อมูล: อ่าน เขียน Soft Delete และกู้คืน ที่เติม `deleted_at: null` และบังคับรหัสผู้เล่นให้เอง
-2. ผู้ใช้ฐานข้อมูลสำหรับแอปที่ไม่มีสิทธิ์ `remove` ตอนนี้ `.env.local` ใช้ `admin` ซึ่งมีสิทธิ์เต็ม
+2. ผู้ใช้ฐานข้อมูลแยกสำหรับงานลบ Guest ถาวร เพราะ Role `webApp` ลบไม่ได้ ส่วน `.env.local` ยังใช้ผู้ใช้ที่มีสิทธิ์เต็ม
 3. API Contract ให้ทีม Frontend ทำก่อนข้อ 1 ได้ หากทีมนั้นพร้อมเริ่ม
 4. การคิดแต้ม โบนัส Level และอันดับ
 5. Better Auth และการเปลี่ยนจาก Guest เป็น Player
