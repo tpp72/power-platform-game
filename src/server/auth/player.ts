@@ -17,15 +17,17 @@ export interface Player {
 /**
  * public: no session is read. optional: a session is used when there is one. read: signed in.
  * write: also not suspended. play: also accepted the current terms, unless a Guest.
+ * staff: an Editor or Admin whose second step may still be missing. editor, admin: with the second step confirmed.
  */
-export type Access = "public" | "optional" | "read" | "write" | "play";
+export type Access = "public" | "optional" | "read" | "write" | "play" | "staff" | "editor" | "admin";
+export type SignedIn = Exclude<Access, "public" | "optional">;
 
 export const GUEST_HOURS = 24;
 
 const unauthenticated = () => new ApiError(401, "unauthenticated", "กรุณาเข้าสู่ระบบใหม่");
 
 /** Status and deletion are read from the database on every call, so a suspension applies at once. */
-export async function requirePlayer(data: Data, headers: Headers, access: "read" | "write" | "play"): Promise<Player> {
+export async function requirePlayer(data: Data, headers: Headers, access: SignedIn): Promise<Player> {
   const { response: session, headers: renewed } = await (await getAuth()).api.getSession({ headers, returnHeaders: true });
   if (!session) throw unauthenticated();
   const { user } = session;
@@ -46,6 +48,12 @@ export async function requirePlayer(data: Data, headers: Headers, access: "read"
   if (access !== "read" && profile.status === "suspended") throw forbidden("suspended", "บัญชีนี้ถูกระงับ");
   if (access === "play" && !profile.is_guest && !(await hasConsent(data, profile._id))) {
     throw forbidden("consent_required", "กรุณายอมรับข้อกำหนดก่อนเล่น", { terms_version: TERMS_VERSION });
+  }
+  if (access === "staff" || access === "editor" || access === "admin") {
+    if (profile.role !== "admin" && (profile.role !== "editor" || access === "admin")) throw forbidden("forbidden", "ไม่มีสิทธิ์ใช้หลังบ้านส่วนนี้");
+    if (access !== "staff" && !(user.twoFactorEnabled && session.session.twoFactorVerified)) {
+      throw forbidden("two_factor_required", "ยืนยันตัวตน 2 ขั้นก่อนเข้าหลังบ้าน", { enrolled: Boolean(user.twoFactorEnabled) });
+    }
   }
   return { id: profile._id, profile, email: profile.is_guest ? null : user.email, cookies: renewed.getSetCookie() };
 }

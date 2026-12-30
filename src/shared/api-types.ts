@@ -10,6 +10,8 @@ export type ApiErrorCode =
   | "signup_required" | "stage_locked" | "run_required" | "email_unverified" | "not_eligible"
   | "not_found" | "invalid_input" | "formula_error" | "rate_limited" | "server_error"
   | "nickname_taken" | "run_ended" | "stage_not_ready" | "step_not_ready" | "steps_remaining"
+  | "two_factor_required" | "wrong_code" | "wrong_status" | "stale" | "duplicate" | "own_work" | "content_invalid" | "in_use"
+  | "stage_minimum" | "schedule_overlap" | "parent_deleted"
   | "attempt_finished" | "clue_owned" | "campaign_paused" | "campaign_over" | "sold_out";
 export interface ApiErrorBody { error: { code: ApiErrorCode; message: string; details?: unknown } }
 
@@ -54,7 +56,7 @@ export interface MapStage {
   state: "locked" | "open" | "passed";
   /** Why the stage is locked. */
   lock_reason: "signup_required" | "previous_stage" | null;
-  /** false while the stage has no published mission. */
+  /** false while the stage has fewer than two published missions. */
   ready: boolean;
   stars: number; clues_owned: number; clues_total: number;
   /** true when the player may go straight to the mission without running again. */

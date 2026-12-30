@@ -65,7 +65,7 @@ export interface PlayerClue extends Deletable {
   user_id: ObjectId; clue_id: ObjectId; source: "found" | "bought"; price: number; attempt_id: ObjectId | null;
 }
 export interface AttemptStep {
-  step_no: number; opened_at: Date | null; deadline_at: Date | null; draft: Canvas | null; answer: Canvas | null;
+  step_no: number; opened_at: Date | null; deadline_at: Date | null; answered_at?: Date | null; draft: Canvas | null; answer: Canvas | null;
   /** null until the step is settled. A settled step without an answer ran out of time. */
   is_correct: boolean | null; points: number;
 }
@@ -137,7 +137,17 @@ export interface Rows {
   rule_version: RuleVersion; point_ledger: PointLedger; leaderboard_score: LeaderboardScore; campaign: Campaign;
   reward_tier: RewardTier; reward_claim: RewardClaim; reward_code: RewardCode; badge: Badge; achievement: Achievement;
   user_achievement: UserAchievement; user_badge: UserBadge; rate_limit: RateLimit;
+  import_batch: ImportBatch; system_lock: SystemLock;
 }
+export interface ImportRow {
+  row_no: number; stage_id: ObjectId; world: string; stage: number; reference_url: string | null;
+  step: Omit<MissionStep, "step_no">;
+}
+export interface ImportBatch extends Deletable {
+  uploaded_by: ObjectId; file_name: string; rows: ImportRow[]; errors: { row_no: number; column: string; message: string }[];
+  status: "uploaded" | "confirmed" | "cancelled"; confirmed_at: Date | null;
+}
+export interface SystemLock extends Base { name: string; version: number }
 export type TableName = keyof Rows;
 /** Collections whose rows belong to one player. */
 export type OwnedTable = {

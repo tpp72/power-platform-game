@@ -9,9 +9,10 @@ import type { Attempt, AttemptStep, MissionStep, MissionVersion, RuleVersion, St
 import { isDuplicate, type Data } from "../data/table.ts";
 import { AnswerError, gradeAnswer } from "../grading/steps.ts";
 import { ApiError, conflict, forbidden, invalid, notFound } from "../http/errors.ts";
+import { unsafeJson } from "../http/safe-json.ts";
 import { finishAttempt, isExpired, RESUME_MS } from "../scoring/finish.ts";
 import { cluePrice, currentStreak, stepPoints } from "../scoring/score.ts";
-import { clueCard, currentRules, cutscene, openStage, playableVersions } from "./stages.ts";
+import { clueCard, currentRules, cutscene, MIN_MISSIONS, openStage, playableVersions } from "./stages.ts";
 
 const GRACE_MS = 2_000;
 const MAX_CANVAS_BYTES = 64 * 1024;
@@ -177,7 +178,7 @@ export async function startAttempt(data: Data, player: Player, stageId: ObjectId
     attempts.withDeleted().find({ stage_id: stage._id }, { sort: { round_no: -1 }, limit: 1 }),
     currentRules(data, now),
   ]);
-  if (!versions.length) throw conflict("stage_not_ready", "ด่านนี้ยังไม่มีภารกิจ");
+  if (versions.length < MIN_MISSIONS) throw conflict("stage_not_ready", "ด่านนี้ยังไม่มีภารกิจ");
   // The mission of the round before is left out, even if it has a newer version now.
   const lastMission = last && (await data.table("mission_version").withDeleted().findOne({ _id: last.mission_version_id }));
   const candidates = await data.table("mission_version").find({ _id: { $in: versions } });
@@ -189,7 +190,7 @@ export async function startAttempt(data: Data, player: Player, stageId: ObjectId
       user_id: player.id, stage_id: stage._id, mission_version_id: mission._id, rule_version_id: rules._id,
       round_no: (last?.round_no ?? 0) + 1, clue_cost: 0, last_seen_at: now, status: "active", finished_at: null, result: null,
       steps: mission.steps.map(({ step_no }) =>
-        ({ step_no, opened_at: null, deadline_at: null, draft: null, answer: null, is_correct: null, points: 0 })),
+        ({ step_no, opened_at: null, deadline_at: null, answered_at: null, draft: null, answer: null, is_correct: null, points: 0 })),
     });
     return await attemptView(data, await loadRound(data, attempt), now);
   } catch (error) {
@@ -217,18 +218,9 @@ export async function openStep(data: Data, player: Player, id: ObjectId, stepNo:
   return openStepView({ ...round, attempt: latest }, attemptStep(latest, stepNo), now);
 }
 
-/** Refuses keys that mean something to MongoDB, and nesting deep enough to be an attack. */
-function checkCanvas(value: unknown, depth = 0): void {
-  if (depth > 20) throw invalid("ผืนงานซ้อนกันลึกเกินไป");
-  if (typeof value !== "object" || value === null) return;
-  for (const [key, inner] of Object.entries(value)) {
-    if (key.startsWith("$") || key.includes(".") || key === "_bsontype" || key === "__proto__") throw invalid("ชื่อฟิลด์ในผืนงานใช้ไม่ได้");
-    checkCanvas(inner, depth + 1);
-  }
-}
-
 export async function saveDraft(data: Data, player: Player, id: ObjectId, stepNo: number, draft: Canvas, now: Date): Promise<{ saved_at: string }> {
-  checkCanvas(draft);
+  const unsafe = unsafeJson(draft);
+  if (unsafe) throw invalid(unsafe);
   if (BSON.calculateObjectSize(draft) > MAX_CANVAS_BYTES) throw invalid("ผืนงานใหญ่เกิน 64 KB");
   await activeAttempt(data, player, id, now);
   const saved = await data.owned("attempt", player.id).update(
@@ -246,6 +238,18 @@ async function submitView(data: Data, round: Round, stepNo: number): Promise<Sub
     correct_count: correctCount(attempt), points_so_far: pointsSoFar(attempt), next_step_no: nextStepNo(attempt),
     cutscene: await midCutscene(data, stage, attempt, stepNo),
   };
+}
+
+/** Grades, and turns an answer of the wrong shape into a 422 that does not count. */
+export function gradeOrRefuse(step: Pick<MissionStep, "type" | "public_data" | "grading_data">, answer: Answer): boolean {
+  try {
+    return gradeAnswer(step, answer);
+  } catch (error) {
+    if (!(error instanceof AnswerError)) throw error;
+    throw new ApiError(422, step.type === "formula" ? "formula_error" : "invalid_input", error.message, {
+      field: error.field, ...(error.position === undefined ? {} : { position: error.position }),
+    });
+  }
 }
 
 /**
@@ -266,16 +270,7 @@ export async function submitStep(data: Data, player: Player, id: ObjectId, stepN
   const remainingMs = step.deadline_at.getTime() - now.getTime();
   const inTime = answer !== null && remainingMs >= -GRACE_MS;
   let correct = false;
-  if (inTime) {
-    try {
-      correct = gradeAnswer(content, answer);
-    } catch (error) {
-      if (!(error instanceof AnswerError)) throw error;
-      throw new ApiError(422, content.type === "formula" ? "formula_error" : "invalid_input", error.message, {
-        field: error.field, ...(error.position === undefined ? {} : { position: error.position }),
-      });
-    }
-  }
+  if (inTime) correct = gradeOrRefuse(content, answer);
   const points = correct
     ? stepPoints(round.rules, {
         difficulty: content.difficulty, timeLimitMs: content.time_limit_s * 1000, remainingMs,
@@ -284,7 +279,7 @@ export async function submitStep(data: Data, player: Player, id: ObjectId, stepN
     : 0;
   const saved = await data.owned("attempt", player.id).update(
     { _id: id, status: "active", steps: { $elemMatch: { step_no: stepNo, is_correct: null } } },
-    { $set: { "steps.$.answer": inTime ? answer : null, "steps.$.is_correct": correct, "steps.$.points": points, last_seen_at: now } },
+    { $set: { "steps.$.answer": inTime ? answer : null, "steps.$.is_correct": correct, "steps.$.points": points, "steps.$.answered_at": now, last_seen_at: now } },
   );
   // Another request settled it first: answer with what was stored.
   return submitView(data, { ...round, attempt: saved ?? (await ownAttempt(data, player, id)) }, stepNo);

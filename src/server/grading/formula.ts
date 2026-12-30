@@ -223,3 +223,10 @@ export function formulaKey(source: string, { language, functions, name }: Formul
   const text = " ".repeat(start) + source.slice(start);
   return JSON.stringify(new Parser(tokenize(text, language), language, functions).parse());
 }
+
+/** Names of the functions a formula calls, as written. */
+export function functionsIn(source: string, language: FormulaLanguage): string[] {
+  const tokens = tokenize(source, language);
+  return [...new Set(tokens.flatMap((token, i) =>
+    (token.kind === "name" && tokens[i + 1]?.text === "(" && tokens[i + 1]?.kind === "op" ? [token.text] : [])))];
+}

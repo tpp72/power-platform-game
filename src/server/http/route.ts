@@ -15,9 +15,10 @@ export interface Context<B, P> {
   /** When the server received the request. Deadlines are judged against this. */
   now: Date;
   id(name?: string): ObjectId;
+  param(name: string): string;
   stepNo(): number;
 }
-interface Options<B, A extends Access> { access: A; limit?: Limit; body?: z.ZodType<B> }
+interface Options<B, A extends Access> { access: A; limit?: Limit; body?: z.ZodType<B>; maxBody?: number }
 type PlayerFor<A extends Access> = A extends "public" ? null : A extends "optional" ? Player | null : Player;
 
 /** Wraps a route handler with origin, session, consent, rate limit and body checks, and one error format. */
@@ -39,11 +40,12 @@ export function route<A extends Access, B = undefined>(
         : access === "optional" ? await findPlayer(data, request.headers)
         : await requirePlayer(data, request.headers, access);
       if (limit?.by === "player") await countCall(data, limit, player!.id.toHexString(), now);
-      const body = options.body ? await readBody(request, options.body) : (undefined as B);
+      const body = options.body ? await readBody(request, options.body, options.maxBody ?? MAX_BODY_BYTES) : (undefined as B);
 
       const result = await handler({
         request, url: new URL(request.url), data, player: player as PlayerFor<A>, body, now,
         id: (name = "id") => parseHexId(params[name]),
+        param: (name) => params[name] ?? "",
         stepNo: () => {
           if (!/^\d{1,2}$/.test(params.n ?? "")) throw notFound("ขั้นนี้");
           return Number(params.n);
@@ -85,15 +87,20 @@ function checkOrigin(request: Request): void {
   if (foreign) throw forbidden("bad_origin", "คำขอนี้ไม่ได้มาจากหน้าเกม");
 }
 
-async function readBody<B>(request: Request, schema: z.ZodType<B>): Promise<B> {
+async function readBody<B>(request: Request, schema: z.ZodType<B>, maxBytes: number): Promise<B> {
   const text = await request.text();
-  if (Buffer.byteLength(text) > MAX_BODY_BYTES) throw invalid("ข้อมูลที่ส่งมาใหญ่เกินไป");
+  if (Buffer.byteLength(text) > maxBytes) throw invalid("ข้อมูลที่ส่งมาใหญ่เกินไป");
   let json: unknown;
   try {
     json = JSON.parse(text);
   } catch {
     throw invalid("ข้อมูลที่ส่งมาไม่ใช่ JSON");
   }
+  return parseWith(schema, json);
+}
+
+/** Checks a value against a schema and answers 422 with the fields that are wrong. */
+export function parseWith<B>(schema: z.ZodType<B>, json: unknown): B {
   const parsed = schema.safeParse(json);
   if (!parsed.success) {
     throw invalid("ข้อมูลที่ส่งมาผิดรูปแบบ", {

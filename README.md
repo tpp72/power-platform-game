@@ -22,6 +22,7 @@ Next.js, TypeScript และ MongoDB ในโปรเจกต์เดีย
 ## เอกสาร
 
 - `docs/api.md` วิธีเรียก API สำหรับทีม Frontend
+- `docs/admin-api.md` วิธีเรียก API หลังบ้าน และการตั้ง Admin คนแรก
 - `docs/requirement.md`, `docs/system-design.md` และ `docs/status.md`
 - `CLAUDE.md` กติกาและบริบทสำหรับ Claude Code
 

@@ -19,25 +19,28 @@ Requirement → System Design → UI/UX → Development → Integration → Test
 - เว็บบน Vercel ใช้ผู้ใช้ฐานข้อมูลที่มี Custom Role `webApp`: อ่านและเพิ่มได้ทุกคอลเลกชัน แก้ได้ 27 คอลเลกชัน ยกเว้น `point_ledger` กับ `audit_log` และลบถาวรไม่ได้ ถ้าเพิ่มคอลเลกชันใหม่ ต้องเพิ่มชื่อในสิทธิ์ `update` ของ Role นี้ด้วย
 
 - API ของผู้เล่นครบตาม System Design หัวข้อ 6.1: Guest และบัญชี แผนที่ ช่วงวิ่ง ภารกิจ แต้ม Level อันดับ Achievement กิจกรรม และรางวัล วิธีเรียกอยู่ใน [api.md](api.md)
-- งานตามเวลา 4 งานที่ `GET /api/v1/jobs/{ชื่อ}`: `expire-attempts`, `delete-guests`, `erase-accounts` และ `check-points`
+- API หลังบ้านครบตาม System Design หัวข้อ 6.2 พร้อมยืนยันตัวตน 2 ขั้น นำเข้า Excel รายงาน กิจกรรม และการกู้คืน วิธีเรียกอยู่ใน [admin-api.md](admin-api.md) ยังไม่มีหน้าเว็บ
+- งานตามเวลา 5 งานที่ `GET /api/v1/jobs/{ชื่อ}`: `expire-attempts` ทุก 5 นาที `delete-guests` กับ `count-achievements` ทุกชั่วโมง `erase-accounts` ทุกวัน และ `check-points` ทุกคืน
 - `npm run dev:local` เปิดทั้งระบบในเครื่องพร้อมข้อมูลตัวอย่าง 18 ด่าน 36 ภารกิจ (ไม่ใช่โจทย์จริง)
 
 ## ต้องทำก่อนใช้ API บน Vercel
 
-1. รัน `npm run db:setup` กับ Atlas เพื่อเพิ่ม `rate_limit` ฟิลด์ใหม่ของ `attempt` และดัชนีของ Better Auth แล้วรัน `npm run db:seed` หากต้องการข้อมูลตัวอย่าง
-2. เพิ่มสิทธิ์ใน Role `webApp`: `update` ที่ `rate_limit` และ `update` กับ `remove` ที่ `user`, `session`, `account`, `verification`
+1. รัน `npm run db:setup` กับ Atlas เพื่อเพิ่ม `rate_limit` ฟิลด์ใหม่ของ `attempt` ดัชนีของรายงาน และดัชนีของ Better Auth แล้วรัน `npm run db:seed` หากต้องการข้อมูลตัวอย่าง
+2. เพิ่มสิทธิ์ใน Role `webApp`: `update` ที่ `rate_limit` และ `update` กับ `remove` ที่ `user`, `session`, `account`, `verification`, `twoFactor`
 3. สร้างผู้ใช้ฐานข้อมูลที่ลบได้ แล้วใส่เป็น `MONGODB_PURGE_URI` หากไม่มี Guest จะลบข้อมูลไม่ได้
 4. ใส่ `BETTER_AUTH_SECRET`, `CRON_SECRET` และ `REWARD_CODE_KEY` ใน Vercel ตาม `.env.example`
-5. ตั้งตัวเรียกงานตามเวลา: ทุก 5 นาที ทุกชั่วโมง ทุกวัน และทุกคืน ตามลำดับ ยังไม่ได้ใส่ใน `vercel.json` เพราะแผน Hobby ตั้งถี่กว่าวันละครั้งไม่ได้และจะ Deploy ไม่ผ่าน
+5. ตั้งตัวเรียกงานตามเวลา 5 งานตามรอบข้างบน ยังไม่ได้ใส่ใน `vercel.json` เพราะแผน Hobby ตั้งถี่กว่าวันละครั้งไม่ได้และจะ Deploy ไม่ผ่าน
+6. ตั้ง Admin คนแรกด้วย `npm run admin:grant -- <อีเมล>` หลังบัญชีนั้นยืนยันอีเมลแล้ว
 
 ## ยังไม่ได้ทำ
 
-1. Admin API ทั้งหมดตามหัวข้อ 6.2 รวมยืนยันตัวตน 2 ขั้น การกู้คืน และนำเข้า Excel
+1. หน้าเว็บหลังบ้าน
 2. ส่งอีเมลจริง จุดต่ออยู่ที่ `src/server/auth/email.ts` และ `config.ts`
 3. ขั้นแบบ `fix` ตรวจด้วยการเทียบผืนงานไปก่อน ต้องเปลี่ยนไปรัน `sim-core` เมื่อมีแล้ว
-4. CAPTCHA ตอนเริ่มเป็น Guest และการนับ Achievement ใหม่จากประวัติเดิม
-5. ขยายรายการคำต้องห้ามใน `src/server/account/nickname.ts` และใส่เวอร์ชันข้อกำหนดจริงใน `config.ts`
-6. Load test
+4. CAPTCHA ตอนเริ่มเป็น Guest
+5. ตรวจว่าเดินถึงของทุกชิ้นในฉากได้ก่อนเผยแพร่ รอตกลงรูปแบบไฟล์แมพ
+6. ขยายรายการคำต้องห้ามใน `src/server/account/nickname.ts` และใส่เวอร์ชันข้อกำหนดจริงใน `config.ts`
+7. Load test
 
 ## พิสูจน์แล้วบน Atlas
 
@@ -53,6 +56,12 @@ Requirement → System Design → UI/UX → Development → Integration → Test
 - `import_batch.status`: uploaded, confirmed, cancelled
 - `reward_claim.status`: pending, approved, rejected, delivered, cancelled
 - `reward_tier.quota` ต้องใส่อย่างน้อย 1 ยังไม่มีแบบไม่จำกัดจำนวน
+
+ค่าของหลังบ้านอยู่ใน `src/server/admin/`
+
+- ไฟล์ Excel ไม่เกิน 4 MB แทน 5 MB ในเอกสาร เพราะ Vercel รับคำขอได้ไม่เกิน 4.5 MB
+- ตอบเร็วผิดปกติ: ถูกภายใน 3 วินาทีตั้งแต่ 10 ขั้นขึ้นไป
+- แต้มสูงผิดปกติ: ตั้งแต่ 5 เท่าของค่ากลาง และไม่ต่ำกว่า 5,000 แต้ม
 
 ## รอผู้ใช้หรือทีมตัดสินใจ
 

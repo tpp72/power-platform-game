@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 import { ObjectId, type Db } from "mongodb";
 import { expect, vi } from "vitest";
@@ -17,8 +17,10 @@ const routes = Object.entries(modules).map(([file, load]) => {
   const path = file.replace("../src/app/api/v1/", "").replace("/route.ts", "")
     .replace(/\[\.\.\.(\w+)\]/g, (_, name: string) => (names.push(name), "(.+)"))
     .replace(/\[(\w+)\]/g, (_, name: string) => (names.push(name), "([^/]+)"));
-  return { pattern: new RegExp(`^${path}$`), names, load };
-}).sort((a, b) => a.names.length - b.names.length); // fixed paths win, as in Next.js
+  // Fixed folders win over [variable] ones, compared from the left, as in Next.js.
+  const order = file.split("/").map((part) => (part.startsWith("[...") ? 2 : part.startsWith("[") ? 1 : 0)).join("");
+  return { pattern: new RegExp(`^${path}$`), names, load, order };
+}).sort((a, b) => (a.order < b.order ? -1 : 1));
 
 const ORIGIN = "http://localhost:3000";
 
@@ -43,7 +45,7 @@ export async function startServer() {
 }
 export const wait = (ms: number) => vi.setSystemTime(Date.now() + ms);
 
-export interface Reply<T> { status: number; body: T; error?: { code: string; details?: Record<string, unknown> }; response: Response }
+export interface Reply<T> { status: number; body: T; error?: { code: string; details?: Record<string, unknown> }; response: Response; text: string }
 
 /** Calls the route handlers the way a browser would: same origin, with its own cookies. */
 export class Browser {
@@ -62,9 +64,9 @@ export class Browser {
         method,
         headers: {
           origin: ORIGIN, "x-real-ip": this.ip, cookie: [...this.cookies].map(([k, v]) => `${k}=${v}`).join("; "),
-          ...(body === undefined ? {} : { "content-type": "application/json" }), ...headers,
+          ...(body === undefined || body instanceof FormData ? {} : { "content-type": "application/json" }), ...headers,
         },
-        ...(body === undefined ? {} : { body: typeof body === "string" ? body : JSON.stringify(body) }),
+        ...(body === undefined ? {} : { body: typeof body === "string" || body instanceof FormData ? body : JSON.stringify(body) }),
       }),
       { params: Promise.resolve(Object.fromEntries(found.names.map((name, i) => [name, values[i]!]))) },
     );
@@ -75,7 +77,7 @@ export class Browser {
     }
     const text = await response.text();
     const json = response.headers.get("content-type")?.includes("json") ? JSON.parse(text) : null;
-    return { status: response.status, body: json as T, error: json?.error, response };
+    return { status: response.status, body: json as T, error: json?.error, response, text };
   }
   async ok<T = Record<string, unknown>>(method: string, path: string, body?: unknown): Promise<T> {
     const reply = await this.call<T>(method, path, body);
@@ -101,6 +103,25 @@ export async function member(db: Db, browser = new Browser()): Promise<{ browser
   const config = await browser.ok<{ terms_version: string }>("GET", "config");
   const me = await browser.ok<Me>("POST", "me/consents", { terms_version: config.terms_version });
   return { browser, me, id: new ObjectId(me.id), login };
+}
+
+/** The six digits an authenticator app would show now. */
+export function totp(uri: string): string {
+  const secret = new URL(uri).searchParams.get("secret")!;
+  const bits = [...secret.replace(/=+$/, "")].map((c) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(c).toString(2).padStart(5, "0")).join("");
+  const key = Buffer.from(bits.match(/.{8}/g)!.map((byte) => parseInt(byte, 2)));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  const hash = createHmac("sha1", key).update(counter).digest();
+  return String((hash.readUInt32BE(hash.at(-1)! & 15) & 0x7fffffff) % 1_000_000).padStart(6, "0");
+}
+/** A member of the team with the second step confirmed. */
+export async function staff(db: Db, role: "editor" | "admin") {
+  const made = await member(db);
+  await db.collection("user_profile").updateOne({ _id: made.id }, { $set: { role } });
+  const { totpURI, backupCodes } = await made.browser.ok<{ totpURI: string; backupCodes: string[] }>("POST", "auth/two-factor/enable", { password: made.login.password });
+  await made.browser.ok("POST", "auth/two-factor/verify-totp", { code: totp(totpURI) });
+  return { ...made, totpURI, backupCodes };
 }
 
 export async function stageId(browser: Browser, order = 1, world = "power-bi"): Promise<string> {

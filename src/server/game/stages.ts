@@ -8,6 +8,8 @@ import { ApiError, forbidden, notFound } from "../http/errors.ts";
 import { cluePrice } from "../scoring/score.ts";
 
 export const CLUES_PER_STAGE = 3;
+/** Rounds alternate between missions, so a stage opens only with two or more. */
+export const MIN_MISSIONS = 2;
 
 export async function currentRules(data: Data, now: Date): Promise<RuleVersion> {
   const rules = await data.table("rule_version").find(
@@ -51,7 +53,8 @@ export async function gameMap(data: Data, player: Player): Promise<GameMap> {
   const progressOf = new Map(progress.map((row) => [row.stage_id.toHexString(), row]));
   const activeOf = new Map(active.map((row) => [row.stage_id.toHexString(), row._id.toHexString()]));
   const ownedIds = new Set(owned.map((row) => row.clue_id.toHexString()));
-  const ready = new Set(versions.map((row) => row.stage_id.toHexString()));
+  const missionCount = new Map<string, number>();
+  for (const { stage_id } of versions) missionCount.set(stage_id.toHexString(), (missionCount.get(stage_id.toHexString()) ?? 0) + 1);
 
   return {
     worlds: worlds.map((world) => {
@@ -65,7 +68,7 @@ export async function gameMap(data: Data, player: Player): Promise<GameMap> {
           const reason = lockReason(player, stage.order_no, Boolean(before && progressOf.get(before._id.toHexString())?.passed_at));
           return {
             id, order_no: stage.order_no, is_boss: stage.is_boss, step_count: stage.step_count,
-            state: reason ? "locked" : mine?.passed_at ? "passed" : "open", lock_reason: reason, ready: ready.has(id),
+            state: reason ? "locked" : mine?.passed_at ? "passed" : "open", lock_reason: reason, ready: (missionCount.get(id) ?? 0) >= MIN_MISSIONS,
             stars: mine?.best_stars ?? 0,
             clues_owned: clues.filter((c) => c.stage_id.equals(stage._id) && ownedIds.has(c._id.toHexString())).length,
             clues_total: CLUES_PER_STAGE, run_completed: mine?.run_completed ?? false,

@@ -89,6 +89,7 @@ export async function eraseAccount(userId: ObjectId, now: Date): Promise<boolean
     const id = authId(erased.auth_user_id);
     await db.collection("session").deleteMany({ userId: id }, { session });
     await db.collection("account").deleteMany({ userId: id }, { session });
+    await db.collection("twoFactor").deleteMany({ userId: id }, { session });
     await db.collection("user").updateOne(
       { _id: id },
       { $set: { email: `${id}@erased.invalid`, name: "erased", image: null, emailVerified: false, updatedAt: now } }, { session },

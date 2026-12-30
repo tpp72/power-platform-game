@@ -18,3 +18,15 @@ export function periodKeys(at: Date): Record<Period, string> {
     all: "all",
   };
 }
+
+/** Start and end (exclusive) of the week and month that hold a moment. */
+export function periodRanges(at: Date): Record<Exclude<Period, "all">, { from: Date; to: Date }> {
+  const thai = new Date(at.getTime() + THAI_OFFSET_MS);
+  const [year, month, date] = [thai.getUTCFullYear(), thai.getUTCMonth(), thai.getUTCDate()];
+  const monday = Date.UTC(year, month, date - ((thai.getUTCDay() || 7) - 1));
+  const real = (ms: number) => new Date(ms - THAI_OFFSET_MS);
+  return {
+    week: { from: real(monday), to: real(monday + 7 * DAY_MS) },
+    month: { from: real(Date.UTC(year, month, 1)), to: real(Date.UTC(year, month + 1, 1)) },
+  };
+}

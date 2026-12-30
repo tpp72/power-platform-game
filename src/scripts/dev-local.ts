@@ -1,9 +1,11 @@
 import { spawn } from "node:child_process";
+import { rm, writeFile } from "node:fs/promises";
 import { randomBytes } from "node:crypto";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
 import { createClient } from "../db/client.ts";
 import { setupDatabase } from "../db/setup.ts";
 import { seedDatabase } from "../seed/seed.ts";
+import { LOCAL_DB_FILE } from "./local-db.ts";
 
 /** Runs the whole game on this computer: temporary database, sample content and `next dev`. Never touches Atlas. */
 const server = await MongoMemoryReplSet.create({ replSet: { count: 1, storageEngine: "wiredTiger" }, binary: { version: "8.0.4" } });
@@ -12,6 +14,7 @@ const client = createClient(uri);
 await setupDatabase(client.db("game_local"));
 await seedDatabase(client.db("game_local"));
 await client.close();
+await writeFile(LOCAL_DB_FILE, uri);
 console.log("ฐานข้อมูลชั่วคราวพร้อมแล้ว ข้อมูลจะหายเมื่อปิดคำสั่งนี้");
 
 const port = process.env.PORT ?? "3000";
@@ -28,6 +31,7 @@ const stop = () => next.kill();
 process.on("SIGINT", stop);
 process.on("SIGTERM", stop);
 next.on("exit", async (code) => {
+  await rm(LOCAL_DB_FILE, { force: true });
   await server.stop();
   process.exit(code ?? 0);
 });

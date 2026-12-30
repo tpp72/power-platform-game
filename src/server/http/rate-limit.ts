@@ -13,6 +13,7 @@ export const LIMITS = {
   leaderboard: { name: "leaderboard", max: 300, windowS: 60, by: "ip" },
   claim: { name: "claim", max: 5, windowS: 60, by: "player" },
   // Not in the document: protects the heavier account actions.
+  secondStep: { name: "second-step", max: 5, windowS: 60, by: "player" },
   account: { name: "account", max: 10, windowS: 60, by: "player" },
 } as const satisfies Record<string, Limit>;
 

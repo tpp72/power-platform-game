@@ -56,6 +56,15 @@ export class Table<T extends Base> {
     return row as unknown as T;
   }
 
+  async insertMany(rows: NewRow<T>[]): Promise<void> {
+    const now = new Date();
+    if (!rows.length) return;
+    await this.rows.insertMany(rows.map((fields) => ({
+      _id: new ObjectId(), ...fields, ...this.scope, created_at: now, updated_at: now,
+      ...(this.softDelete ? { deleted_at: null, deleted_by: null } : {}),
+    })), { session: this.session });
+  }
+
   /** Changes at most one row and returns it as it is afterwards, or null when nothing matched. */
   async update(filter: Filter<T>, change: Document, options: UpdateOptions = {}): Promise<T | null> {
     const { upsert, arrayFilters } = options;

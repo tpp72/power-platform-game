@@ -9,6 +9,7 @@
 - `docs/requirement.md` เกมต้องทำอะไร และกติกาทั้งหมด
 - `docs/system-design.md` ออกแบบอย่างไร: ฐานข้อมูล (3), ลำดับงาน (4), API (6), แต้ม (7), ความปลอดภัย (8)
 - `docs/api.md` API ที่มีแล้วและวิธีเรียก แก้ API เมื่อใดต้องแก้ไฟล์นี้และ `src/shared/api-types.ts` ด้วย
+- `docs/admin-api.md` API หลังบ้าน คู่กับ `src/shared/admin-types.ts`
 - `docs/status.md` ทำถึงไหน อะไรค้าง และเรื่องที่ยังไม่ได้ตัดสินใจ
 
 ไฟล์ใน `docs/` เป็นสำเนา ณ 29 ธันวาคม 2026 ลิงก์ต้นฉบับอยู่ใน `docs/status.md`
@@ -49,6 +50,7 @@ Next.js, TypeScript, Phaser 4, MongoDB Atlas, Better Auth, Vercel Blob และ
 
 - `npm run dev:local` เปิดทั้งระบบพร้อมฐานข้อมูลชั่วคราวและข้อมูลตัวอย่าง ไม่แตะ Atlas ใช้คำสั่งนี้เป็นหลักในงาน Frontend
 - `npm run dev`, `npm run build`, `npm run lint`, `npm run typecheck`
+- `npm run admin:grant:local -- <อีเมล>` ตั้ง Admin ในฐานข้อมูลของ `dev:local` ส่วน `admin:grant` ใช้กับ Atlas
 - `npm test` ทดสอบกับ MongoDB ในเครื่อง ไม่แตะ Atlas
 - `npm run db:setup`, `npm run db:seed` และ `npm run db:verify` ใช้กับ Atlas ตาม `.env.local`
 

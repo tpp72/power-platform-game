@@ -1,6 +1,8 @@
 import "server-only";
+import type { ObjectId } from "mongodb";
 import { eraseAccount, purgeGuest, purgeOrphanGuests } from "../data/purge.ts";
 import type { Data } from "../data/table.ts";
+import { updateAchievements } from "../scoring/achievements.ts";
 import { finishAttempt, RESUME_MS } from "../scoring/finish.ts";
 
 export type JobReport = Record<string, number>;
@@ -43,6 +45,25 @@ export const JOBS = {
       { erased_at: null, erase_due_at: { $lte: now }, deleted_at: { $ne: null } }, { limit: 200, projection: { _id: 1 } },
     );
     return each("erase-accounts", due, ({ _id }) => eraseAccount(_id, now));
+  },
+  /** Every hour: counts newly published achievements from what members have already played, 500 at a time. */
+  "count-achievements": async (data: Data, now: Date) => {
+    const published = await data.table("achievement").find({ status: "published" });
+    const ids = published.map((row) => row._id);
+    const behind = await data.table("user_profile").aggregate<{ _id: ObjectId }>({ is_guest: false }, [
+      {
+        $lookup: {
+          from: "user_achievement", localField: "_id", foreignField: "user_id", as: "counted",
+          pipeline: [{ $match: { achievement_id: { $in: ids } } }, { $project: { _id: 1 } }],
+        },
+      },
+      { $match: { $expr: { $lt: [{ $size: "$counted" }, ids.length] } } }, { $limit: 500 }, { $project: { _id: 1 } },
+    ]);
+    const metrics = [...new Set(published.map((row) => row.metric))];
+    return each("count-achievements", behind, async ({ _id }) => {
+      await data.transaction((tx) => updateAchievements(tx, _id, metrics, now));
+      return true;
+    });
   },
   /** Every night: compares saved totals with the ledger. Anything but 0 mismatches needs a person. */
   "check-points": async (data: Data) => {
