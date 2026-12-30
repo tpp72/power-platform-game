@@ -20,15 +20,15 @@ export function authEnv(env: Record<string, string | undefined> = process.env) {
     baseURL,
     trustedOrigins: [...new Set([baseURL, ...vercelUrls])],
     google: pair(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET),
-    microsoft: pair(env.MICROSOFT_CLIENT_ID, env.MICROSOFT_CLIENT_SECRET),
+    facebook: pair(env.FACEBOOK_CLIENT_ID, env.FACEBOOK_CLIENT_SECRET),
   };
 }
 
 export function publicConfig(): PublicConfig {
-  const { google, microsoft } = authEnv();
+  const { google, facebook } = authEnv();
   return {
     terms_version: TERMS_VERSION,
-    sign_in: { email: true, google: Boolean(google), microsoft: Boolean(microsoft) },
+    sign_in: { email: true, google: Boolean(google), facebook: Boolean(facebook) },
     email_delivery: false,
   };
 }

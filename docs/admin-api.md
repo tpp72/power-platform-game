@@ -8,14 +8,14 @@
 
 1. สมัครในเกมและยืนยันอีเมล ในเครื่องให้กดลิงก์ที่พิมพ์ใน Terminal ของ `dev:local`
 2. ตั้ง Admin คนแรกด้วย `npm run admin:grant:local -- you@example.com` ส่วนบน Atlas ใช้ `npm run admin:grant -- you@example.com` คนต่อไปตั้งที่ `PATCH roles/{id}`
-3. `POST auth/two-factor/enable` ส่ง `{ "password": "…" }` ได้ `totpURI` สำหรับทำ QR และ `backupCodes` ผู้ที่เข้าด้วย Google หรือ Microsoft ไม่ต้องส่งรหัสผ่าน
+3. `POST auth/two-factor/enable` ส่ง `{ "password": "…" }` ได้ `totpURI` สำหรับทำ QR และ `backupCodes` ผู้ที่เข้าด้วย Google หรือ Facebook ไม่ต้องส่งรหัสผ่าน
 4. ให้สแกน QR เดียวกันด้วยเครื่องสำรองอีก 1 เครื่อง และเก็บรหัสสำรองไว้
 5. `POST auth/two-factor/verify-totp` ส่ง `{ "code": "123456" }` แล้วใช้หลังบ้านได้
 
 ครั้งต่อไป
 
 - **เข้าด้วยอีเมล:** `auth/sign-in/email` ตอบ `twoFactorRedirect: true` ให้ถามรหัส แล้วเรียก `auth/two-factor/verify-totp`
-- **เข้าด้วย Google หรือ Microsoft:** API หลังบ้านตอบ `two_factor_required` ให้ถามรหัส แล้วเรียก `POST admin/verify` ส่ง `{ "code": "123456" }` หรือ `{ "backup_code": "…" }`
+- **เข้าด้วย Google หรือ Facebook:** API หลังบ้านตอบ `two_factor_required` ให้ถามรหัส แล้วเรียก `POST admin/verify` ส่ง `{ "code": "123456" }` หรือ `{ "backup_code": "…" }`
 
 เมื่อได้ `two_factor_required` ให้ดู `details.enrolled` หากเป็น `false` ให้พาไปลงทะเบียนตามข้อ 3
 

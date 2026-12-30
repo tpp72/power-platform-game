@@ -57,13 +57,15 @@ const map = await api<GameMap>("GET", "map");
 | ช่องทางที่เปิดใช้และเวอร์ชันข้อกำหนด | `GET config` |
 | สมัครด้วยอีเมล | `POST auth/sign-up/email` ส่ง `email`, `password`, `name` (ใส่ค่าใดก็ได้ ระบบไม่เก็บชื่อจริง) |
 | เข้าสู่ระบบ | `POST auth/sign-in/email` ส่ง `email`, `password` |
-| Google หรือ Microsoft | `POST auth/sign-in/social` ส่ง `provider`, `callbackURL` แล้วไปที่ `url` ที่ได้ |
+| Google หรือ Facebook | `POST auth/sign-in/social` ส่ง `provider` (`google` หรือ `facebook`), `callbackURL`, `errorCallbackURL` แล้วไปที่ `url` ที่ได้ |
 | ลืมรหัสผ่าน | `POST auth/request-password-reset` ส่ง `email`, `redirectTo` แล้ว `POST auth/reset-password` ส่ง `token`, `newPassword` |
 | ส่งอีเมลยืนยันอีกครั้ง | `POST auth/send-verification-email` ส่ง `email`, `callbackURL` |
 | ออกจากระบบ | `POST auth/sign-out` ส่ง `{}` |
 
 - **ยอมรับข้อกำหนด:** ให้ผู้เล่นยอมรับในหน้าสมัคร แล้วเรียก `POST me/consents` ทันทีหลังสมัคร สมาชิกที่ยังไม่ยอมรับเล่นไม่ได้ และได้รหัส `consent_required`
 - **Guest สมัคร:** แต้มตามไปเองหากสมัครในเบราว์เซอร์เดิม `me.id` ไม่เปลี่ยน แต่ถ้าเข้าบัญชีที่มีอยู่แล้ว ผลของ Guest จะไม่ถูกโอน ควรเตือนก่อน
+- **Facebook:** สมาชิกใหม่ได้ `email_verified: false` เสมอ ต้องกดลิงก์ยืนยันในอีเมลก่อนขึ้นอันดับและรับรางวัล
+- **เข้าด้วย Google หรือ Facebook ไม่สำเร็จ:** ระบบพากลับไปที่ `errorCallbackURL` พร้อม `?error=` ค่าที่ต้องรองรับคือ `email_not_found` (บัญชี Facebook ไม่มีอีเมลหรือไม่อนุญาตให้ใช้ ให้เลือกช่องทางอื่น), `account_not_linked` (อีเมลนี้มีบัญชีแล้ว ให้เข้าด้วยช่องทางเดิม) และ `access_denied` (ผู้เล่นกดยกเลิก)
 - **อีเมลในเครื่อง:** ลิงก์ยืนยันและรีเซ็ตพิมพ์ใน Terminal ที่รัน `dev:local`
 
 ## API ทั้งหมด
