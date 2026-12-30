@@ -1,256 +1,362 @@
-.hero {
+/*
+ * ภาพทั้งฉากวัดเป็นหน่วย --u ซึ่งย่อขยายตามความกว้างและความสูงของจอ ตัวเลขที่คูณ --u คือพิกัดจากแบบใน Figma
+ * ตัวหนังสือมีขนาดขั้นต่ำเป็น rem จึงอ่านได้แม้จอเล็ก
+ *   แนวตั้ง จอแคบ      อ้างอิงแบบโทรศัพท์ 390x844
+ *   แนวตั้ง 600px ขึ้นไป  อ้างอิงแบบ iPad 834x1194
+ *   แนวนอน            อ้างอิงแบบ PC 1440x900
+ */
+.page {
+  /* 424px คือความสูงของข้อความกับปุ่ม จอเตี้ยจึงย่อภาพก่อน เพื่อให้เห็นปุ่มเริ่มโดยไม่ต้องเลื่อน */
+  --u: min(100vw / 390, max((100svh - 424px) / 428, 0.6px), 1.6px);
+
   overflow: hidden;
-  background: var(--grass);
+  color: #fff;
+  background:
+    url("./images/stars.svg") top center / 1440px 900px,
+    linear-gradient(var(--sky-top), var(--sky-mid) 55%, var(--sky-bottom));
 }
 
-.heroInner {
-  display: grid;
-  gap: 32px;
-  max-width: 1200px;
+.frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
   margin: 0 auto;
-  padding: 32px 20px 40px;
 }
 
-.gameName {
-  font-weight: 600;
+/* ฉาก: ตำแหน่งแนวนอนวัดจากกึ่งกลางจอ */
+.scene {
+  position: relative;
+  flex: none;
+  height: calc(428 * var(--u));
+}
+
+.scene > * {
+  position: absolute;
+  top: calc(var(--y) * var(--u));
+  left: calc(50% + var(--x) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: auto;
+}
+
+.hero {
+  --x: -89;
+  --y: 50;
+  --w: 178;
+}
+
+.powerBi {
+  --x: 20;
+  --y: 40;
+  --w: 250;
+}
+
+.powerApps {
+  --x: -173;
+  --y: 92;
+  --w: 76;
+}
+
+.powerAutomate {
+  --x: -161;
+  --y: 232;
+  --w: 58;
+}
+
+.scene > .platform {
+  --x: -118;
+  --y: 386;
+  --w: 236;
+  --h: 30;
+
+  height: calc(var(--h) * var(--u));
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 calc(var(--h) * 0.2 * var(--u)) 0 var(--gold-dark);
+}
+
+.intro {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 20px 0;
+}
+
+.brand {
+  color: var(--gold);
+  font-family: var(--font-google-sans), sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 .intro h1 {
-  margin-top: 8px;
-  font-size: clamp(2.25rem, 1.5rem + 3.4vw, 3.75rem);
-  line-height: 1.25;
+  font-size: clamp(1.75rem, (100vw - 40px) * 0.125, 2.75rem);
+  line-height: 1.14;
+  white-space: nowrap;
+}
+
+.intro h1 br {
+  display: none;
 }
 
 .lead {
-  max-width: 34em;
-  margin-top: 16px;
-  font-family: var(--font-google-sans), sans-serif;
-  font-size: 1.125rem;
+  font-size: 1rem;
+  line-height: 1.625;
 }
 
-.cta {
-  display: inline-flex;
-  align-items: center;
-  min-height: 52px;
-  margin-top: 24px;
-  padding: 8px 24px;
-  border-radius: 12px;
-  color: #fff;
-  background: var(--ink);
-  font-family: var(--font-display), sans-serif;
-  transition: background 0.15s;
-}
-
-.cta:hover {
-  background: #24594a;
-}
-
-.status {
-  margin-top: 12px;
-}
-
-.section {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 64px 20px;
-}
-
-.section h2 {
-  font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.25rem);
-}
-
-.sectionLead {
-  margin-top: 8px;
-  font-family: var(--font-google-sans), sans-serif;
-  color: var(--ink-soft);
-}
-
-.worlds {
-  display: grid;
-  gap: 24px;
-  margin-top: 32px;
-}
-
-.world {
-  --color: var(--bi);
-  --tint: #fff6dc;
-
+.buttons {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  scroll-margin-top: 24px;
-  border-radius: 16px;
-  background: var(--tint);
+  gap: 14px;
 }
 
-.world[data-world="power-apps"] {
-  --color: var(--apps);
-  --tint: #ffecef;
-}
-
-.world[data-world="power-automate"] {
-  --color: var(--automate);
-  --tint: #e6f1ff;
-}
-
-.world:target {
-  outline: 3px solid var(--ink);
-}
-
-.world header {
-  padding: 16px 20px;
-  background: var(--color);
-}
-
-.world h3 {
-  font-size: 1.5rem;
-}
-
-.district {
-  font-weight: 600;
-}
-
-.story {
-  padding: 20px 20px 0;
-}
-
-/* ด่านเรียงบนถนนเส้นเดียวกัน จบที่บอส */
-.stages {
-  padding: 20px;
-  list-style: none;
-  counter-reset: stage;
-}
-
-.stages li {
-  position: relative;
+.buttons button {
   min-height: 48px;
-  padding: 3px 0 12px 48px;
-  counter-increment: stage;
+  padding: 10px 24px;
+  border: 0;
+  border-radius: 14px;
+  color: var(--ink);
+  font-family: var(--font-label), sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    translate 0.1s,
+    box-shadow 0.1s;
 }
 
-.stages li::before {
-  content: counter(stage);
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  left: 0;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 3px solid var(--ink);
-  border-radius: 50%;
+.buttons .start {
+  background: var(--gold);
+  box-shadow: 0 4px 0 var(--gold-dark);
+}
+
+.buttons .signIn {
   background: #fff;
-  font-family: var(--font-display), sans-serif;
-  line-height: 1;
+  box-shadow:
+    inset 0 0 0 1.5px var(--line-strong),
+    0 4px 0 var(--line-strong);
 }
 
-.stages li:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  top: 34px;
-  bottom: 0;
-  left: 15px;
-  width: 4px;
-  background: var(--color);
+.buttons button:active {
+  box-shadow: none;
+  translate: 0 4px;
 }
 
-.stages .boss {
-  min-height: 34px;
-  padding-bottom: 0;
+@media (hover: hover) {
+  .buttons .start:hover {
+    background: #ffd463;
+  }
+
+  .buttons .signIn:hover {
+    background: #e8eeff;
+  }
 }
 
-.stages .boss::before {
-  content: "★" / "";
-  color: #fff;
-  background: var(--ink);
-}
-
-.how {
-  background: var(--path);
-}
-
-.steps {
-  display: grid;
-  gap: 28px;
-  margin-top: 32px;
-  list-style: none;
-}
-
-.steps li {
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 16px;
-}
-
-.steps h3 {
-  font-size: 1.25rem;
-}
-
-.icon {
-  width: 64px;
-  height: 64px;
-  overflow: visible;
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+.notice {
+  margin-top: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.6;
 }
 
 .footer {
-  padding: 28px 20px;
-  color: #fff;
-  background: var(--ink);
+  position: relative;
+  margin-top: auto;
+  padding: 20px 20px 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.6;
+  text-align: center;
 }
 
-.footer p {
-  max-width: 1160px;
-  margin: 0 auto;
+/* แนวตั้ง จอกว้าง */
+@media (min-width: 600px) {
+  .page {
+    --u: min(100vw / 834, max((100svh - 414px) / 780, 0.5px), 1.5px);
+  }
+
+  .scene {
+    height: calc(780 * var(--u));
+  }
+
+  .hero {
+    --x: -145;
+    --y: 150;
+    --w: 290;
+  }
+
+  .powerBi {
+    --x: 23;
+    --y: 70;
+    --w: 480;
+  }
+
+  .powerApps {
+    --x: -353;
+    --y: 150;
+    --w: 150;
+  }
+
+  .powerAutomate {
+    --x: -321;
+    --y: 440;
+    --w: 110;
+  }
+
+  .scene > .platform {
+    --x: -240;
+    --y: 698;
+    --w: 480;
+    --h: 54;
+  }
+
+  .intro {
+    gap: 18px;
+    width: min(100%, max(740px, 740 * var(--u)));
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .intro h1 {
+    font-size: clamp(2.75rem, 68 * var(--u), 6rem);
+    line-height: 1.12;
+  }
+
+  .lead {
+    font-size: max(1.125rem, 18 * var(--u));
+  }
+
+  .buttons {
+    flex-direction: row;
+    justify-content: center;
+  }
+
+  .buttons button {
+    flex: 0 1 260px;
+  }
+
+  .notice {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 400;
+  }
+
+  .footer {
+    padding-bottom: 26px;
+  }
 }
 
-@media (min-width: 768px) {
-  .worlds {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
+/* แนวนอนทุกขนาด ตั้งแต่โทรศัพท์ตะแคงถึงจอกว้างพิเศษ */
+@media (min-width: 520px) and (min-aspect-ratio: 1/1) {
+  .page {
+    --u: min(100vw / 1440, 100svh / 900, 2.4px);
   }
 
-  .world h3 {
-    font-size: 1.1875rem;
+  .frame {
+    display: grid;
+    grid-template: 1fr auto / minmax(0, 1fr) calc(744 * var(--u));
+    width: min(100%, max(1000px, 1600 * var(--u)));
   }
 
-  .steps {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 1024px) {
-  .heroInner {
-    grid-template-columns: 5fr 6fr;
-    align-items: center;
-    gap: 48px;
-    padding-block: 40px;
+  /* ตำแหน่งแนวนอนวัดจากขอบขวาของแบบ 1440 */
+  .scene {
+    grid-area: 1 / 2 / 3 / 3;
+    align-self: center;
+    height: calc(900 * var(--u));
   }
 
-  .section {
-    padding-block: 88px;
+  .scene > * {
+    left: calc(100% + (var(--x) - 1440) * var(--u));
   }
 
-  .world h3 {
-    font-size: 1.5rem;
+  .hero {
+    --x: 900;
+    --y: 104;
+    --w: 365;
   }
 
-  .steps {
-    grid-template-columns: repeat(4, 1fr);
+  .powerBi {
+    --x: 1010;
+    --y: 20;
+    --w: 520;
   }
 
-  .steps li {
-    grid-template-columns: 1fr;
+  .powerApps {
+    --x: 690;
+    --y: 60;
+    --w: 130;
+  }
+
+  .powerAutomate {
+    --x: 720;
+    --y: 680;
+    --w: 120;
+  }
+
+  .scene > .platform {
+    --x: 800;
+    --y: 799;
+    --w: 560;
+    --h: 62;
+  }
+
+  .intro {
+    grid-area: 1 / 1;
+    align-self: center;
+    gap: clamp(8px, 18 * var(--u), 24px);
+    width: auto;
+    margin: 0;
+    padding: 16px 0 0 max(20px, 96 * var(--u));
+    text-align: left;
+  }
+
+  .intro h1 {
+    font-size: max(2.125rem, 80 * var(--u));
+    line-height: 1.125;
+  }
+
+  .intro h1 br {
+    display: inline;
+  }
+
+  .lead {
+    font-size: max(1rem, 18 * var(--u));
+  }
+
+  .buttons {
+    flex-flow: row wrap;
+    justify-content: flex-start;
+  }
+
+  .buttons button {
+    flex: 1 1 130px;
+    max-width: max(220px, 220 * var(--u));
+    min-height: max(48px, 48 * var(--u));
+    padding-inline: 12px;
+    font-size: max(1.0625rem, 17 * var(--u));
+  }
+
+  .notice {
+    font-size: max(0.875rem, 16 * var(--u));
+  }
+
+  .brand {
+    font-size: max(1.25rem, 20 * var(--u));
+  }
+
+  .footer {
+    grid-area: 2 / 1;
+    padding: 8px 0 max(10px, 26 * var(--u)) max(20px, 96 * var(--u));
+    font-size: max(0.875rem, 14 * var(--u));
+    text-align: left;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cta {
+  .buttons button {
     transition: none;
   }
 }
