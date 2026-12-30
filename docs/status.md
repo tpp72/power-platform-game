@@ -19,7 +19,7 @@ Requirement → System Design → UI/UX → Development → Integration → Test
 - เว็บบน Vercel ใช้ผู้ใช้ฐานข้อมูลที่มี Custom Role `webApp`: อ่านและเพิ่มได้ทุกคอลเลกชัน แก้ได้ 27 คอลเลกชัน ยกเว้น `point_ledger` กับ `audit_log` และลบถาวรไม่ได้ ถ้าเพิ่มคอลเลกชันใหม่ ต้องเพิ่มชื่อในสิทธิ์ `update` ของ Role นี้ด้วย
 
 - API ของผู้เล่นครบตาม System Design หัวข้อ 6.1: Guest และบัญชี แผนที่ ช่วงวิ่ง ภารกิจ แต้ม Level อันดับ Achievement กิจกรรม และรางวัล วิธีเรียกอยู่ใน [api.md](api.md)
-- API หลังบ้านครบตาม System Design หัวข้อ 6.2 พร้อมยืนยันตัวตน 2 ขั้น นำเข้า Excel รายงาน กิจกรรม และการกู้คืน วิธีเรียกอยู่ใน [admin-api.md](admin-api.md) ยังไม่มีหน้าเว็บ
+- API หลังบ้านครบตาม System Design หัวข้อ 6.2 พร้อมยืนยันตัวตน 2 ขั้นแบบเลือกเปิดเอง นำเข้า Excel รายงาน กิจกรรม และการกู้คืน วิธีเรียกอยู่ใน [admin-api.md](admin-api.md) ยังไม่มีหน้าเว็บ
 - งานตามเวลา 5 งานที่ `GET /api/v1/jobs/{ชื่อ}`: `expire-attempts` ทุก 5 นาที `delete-guests` กับ `count-achievements` ทุกชั่วโมง `erase-accounts` ทุกวัน และ `check-points` ทุกคืน
 - `npm run dev:local` เปิดทั้งระบบในเครื่องพร้อมข้อมูลตัวอย่าง 18 ด่าน 36 ภารกิจ (ไม่ใช่โจทย์จริง)
 
@@ -43,6 +43,8 @@ Requirement → System Design → UI/UX → Development → Integration → Test
 4. ต้องมีบริการส่งอีเมลจริงก่อน เพราะสมาชิกจาก Facebook ต้องยืนยันอีเมลจึงขึ้นอันดับและรับรางวัลได้
 
 Microsoft ถูกตัดออกเมื่อ 30 ธันวาคม 2026 แก้แล้วทั้งต้นฉบับ Requirement กับ System Design และสำเนาใน `docs/`
+
+ยืนยันตัวตน 2 ขั้นของหลังบ้านเปลี่ยนจากบังคับเป็นเลือกเปิดเองเมื่อ 30 ธันวาคม 2026 แก้ในสำเนา `docs/` แล้ว แต่ต้นฉบับ Requirement (ADM-09) กับ System Design (8.2) ยังไม่ได้แก้
 
 ## ยังไม่ได้ทำ
 
