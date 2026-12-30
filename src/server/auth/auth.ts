@@ -11,7 +11,7 @@ import { sendEmail } from "./email.ts";
 import { linkGuest } from "./link-guest.ts";
 
 function createAuth(db: Db) {
-  const { secret, baseURL, trustedOrigins, google, microsoft } = authEnv();
+  const { secret, baseURL, trustedOrigins, google, facebook } = authEnv();
   return betterAuth({
     appName: "Power Platform กับน้องนายน์",
     baseURL, basePath: "/api/v1/auth", secret, trustedOrigins,
@@ -25,16 +25,18 @@ function createAuth(db: Db) {
       sendOnSignUp: true, autoSignInAfterVerification: true,
       sendVerificationEmail: ({ user, url }) => sendEmail({ to: user.email, subject: "ยืนยันอีเมล", link: url }),
     },
-    socialProviders: { ...(google ? { google } : {}), ...(microsoft ? { microsoft } : {}) },
+    // Facebook does not say whether an email is confirmed, so those members confirm it by link like email sign-ups,
+    // and it is not a trusted provider: a matching address alone must not open an existing account.
+    socialProviders: { ...(google ? { google } : {}), ...(facebook ? { facebook } : {}) },
     // Guests start at POST /guest, which counts calls and creates the profile.
     // Accounts are deleted through DELETE /me, and names live in user_profile.
     session: { additionalFields: { twoFactorVerified: { type: "boolean", required: false, defaultValue: false, input: false } } },
     disabledPaths: ["/sign-in/anonymous", "/delete-anonymous-user", "/delete-user", "/update-user"],
     databaseHooks: {
-      // Real names and photos from Google or Microsoft are not needed, so they are not kept.
+      // Real names and photos from Google or Facebook are not needed, so they are not kept.
       user: { create: { before: async (user) => ({ data: { ...user, name: "player", image: null } }) } },
       // A session made by entering a code carries that fact. The plugin itself only asks for a code after an
-      // email sign-in, so a Google or Microsoft session starts without the mark and must confirm at /admin/verify.
+      // email sign-in, so a Google or Facebook session starts without the mark and must confirm at /admin/verify.
       session: {
         create: {
           before: async (session, context) =>
@@ -87,7 +89,7 @@ export async function handleAuth(request: Request): Promise<Response> {
     return auth.handler(request);
   }
   const headers = new Headers(request.headers);
-  // Other cookies stay: signing in with Google or Microsoft keeps its state in one.
+  // Other cookies stay: signing in with Google or Facebook keeps its state in one.
   headers.set("cookie", cookie.split(/;\s*/).filter((part) => !/session_(token|data)/.test(part.split("=")[0]!)).join("; "));
   return auth.handler(new Request(request, { headers }));
 }

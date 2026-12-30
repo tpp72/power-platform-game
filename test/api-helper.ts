@@ -76,7 +76,7 @@ export class Browser {
       else this.cookies.delete(name!);
     }
     const text = await response.text();
-    const json = response.headers.get("content-type")?.includes("json") ? JSON.parse(text) : null;
+    const json = text && response.headers.get("content-type")?.includes("json") ? JSON.parse(text) : null; // redirects have no body
     return { status: response.status, body: json as T, error: json?.error, response, text };
   }
   async ok<T = Record<string, unknown>>(method: string, path: string, body?: unknown): Promise<T> {

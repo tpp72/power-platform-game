@@ -22,7 +22,7 @@ export type Tier = "bronze" | "silver" | "gold";
 
 export interface PublicConfig {
   terms_version: string;
-  sign_in: { email: true; google: boolean; microsoft: boolean };
+  sign_in: { email: true; google: boolean; facebook: boolean };
   /** false until an email service is chosen: verification and reset emails are not sent. */
   email_delivery: boolean;
 }

@@ -32,6 +32,17 @@ Requirement → System Design → UI/UX → Development → Integration → Test
 5. ตั้งตัวเรียกงานตามเวลา 5 งานตามรอบข้างบน ยังไม่ได้ใส่ใน `vercel.json` เพราะแผน Hobby ตั้งถี่กว่าวันละครั้งไม่ได้และจะ Deploy ไม่ผ่าน
 6. ตั้ง Admin คนแรกด้วย `npm run admin:grant -- <อีเมล>` หลังบัญชีนั้นยืนยันอีเมลแล้ว
 
+## ก่อนเปิดเข้าสู่ระบบด้วย Facebook
+
+ปุ่มเปิดเมื่อใส่ `FACEBOOK_CLIENT_ID` (App ID) และ `FACEBOOK_CLIENT_SECRET` (App Secret) ครบ และ `GET config` ตอบ `sign_in.facebook: true`
+
+1. สร้างแอปที่ Meta for Developers เพิ่ม Facebook Login และเปิดสิทธิ์ `email` กับ `public_profile`
+2. ใส่ Valid OAuth Redirect URI เป็น `https://power-platform-game.vercel.app/api/v1/auth/callback/facebook`
+3. ใส่หน้านโยบายความเป็นส่วนตัวและวิธีขอลบข้อมูล แล้วเปลี่ยนแอปเป็น Live มิฉะนั้นเข้าได้เฉพาะผู้ที่มีบทบาทในแอป
+4. ต้องมีบริการส่งอีเมลจริงก่อน เพราะสมาชิกจาก Facebook ต้องยืนยันอีเมลจึงขึ้นอันดับและรับรางวัลได้
+
+Microsoft ถูกตัดออกเมื่อ 30 ธันวาคม 2026 สำเนาใน `docs/` แก้แล้ว แต่ต้นฉบับ Requirement และ System Design ยังไม่ได้แก้
+
 ## ยังไม่ได้ทำ
 
 1. หน้าเว็บหลังบ้าน

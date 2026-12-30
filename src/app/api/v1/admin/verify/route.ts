@@ -8,7 +8,7 @@ const body = z.union([
   z.strictObject({ code: z.string().regex(/^\d{6}$/) }), z.strictObject({ backup_code: z.string().trim().min(6).max(40) }),
 ]);
 
-/** Confirms the second step for a session that started without it, such as a Google or Microsoft sign-in. */
+/** Confirms the second step for a session that started without it, such as a Google or Facebook sign-in. */
 export const POST = route({ access: "staff", limit: LIMITS.secondStep, body }, async ({ request, player, body }) => {
   const cookies = await confirmSecondStep(request.headers, "code" in body ? { totp: body.code } : { backup: body.backup_code });
   if (!cookies) throw invalidCode();
