@@ -1,4 +1,5 @@
 import "server-only";
+import { waitUntil } from "@vercel/functions";
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
@@ -19,11 +20,11 @@ function createAuth(db: Db) {
     telemetry: { enabled: false },
     emailAndPassword: {
       enabled: true, minPasswordLength: 8, revokeSessionsOnPasswordReset: true,
-      sendResetPassword: ({ user, url }) => sendEmail({ to: user.email, subject: "ตั้งรหัสผ่านใหม่", link: url }),
+      sendResetPassword: ({ user, url }) => sendEmail({ to: user.email, kind: "reset", link: url }),
     },
     emailVerification: {
       sendOnSignUp: true, autoSignInAfterVerification: true,
-      sendVerificationEmail: ({ user, url }) => sendEmail({ to: user.email, subject: "ยืนยันอีเมล", link: url }),
+      sendVerificationEmail: ({ user, url }) => sendEmail({ to: user.email, kind: "verify", link: url }),
     },
     // Facebook does not say whether an email is confirmed, so those members confirm it by link like email sign-ups,
     // and it is not a trusted provider: a matching address alone must not open an existing account.
@@ -44,7 +45,11 @@ function createAuth(db: Db) {
         },
       },
     },
-    advanced: { ipAddress: { ipAddressHeaders: ["x-real-ip", "x-forwarded-for"] } },
+    advanced: {
+      ipAddress: { ipAddressHeaders: ["x-real-ip", "x-forwarded-for"] },
+      // Emails go out after the reply, so the time taken does not show whether an address has an account.
+      backgroundTasks: { handler: waitUntil },
+    },
     plugins: [
       twoFactor({ issuer: "Power Platform Game", allowPasswordless: true }),
       anonymous({

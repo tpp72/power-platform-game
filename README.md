@@ -33,6 +33,7 @@ Next.js, TypeScript และ MongoDB ในโปรเจกต์เดีย
 - `src/server/` กติกาเกมทั้งหมด ใช้ที่เซิร์ฟเวอร์เท่านั้น อ่านและเขียนฐานข้อมูลผ่าน `src/server/data/table.ts`
 - `src/shared/` ชนิดข้อมูลของ API และตัวเรียก API ที่หน้าเว็บใช้ได้
 - `src/seed/` ข้อมูลตัวอย่าง
+- `scheduler/` Cloudflare Worker ที่เรียกงานตามเวลาแบบถี่ Deploy แยกจากเว็บ
 - `src/db/checks.ts` รายการทดสอบที่ใช้ทั้งในเครื่องและบน Atlas
 
 ## ข้อควรรู้

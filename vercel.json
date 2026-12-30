@@ -1,4 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["sin1"]
+  "regions": ["sin1"],
+  "crons": [
+    { "path": "/api/v1/jobs/expire-attempts", "schedule": "0 17 * * *" },
+    { "path": "/api/v1/jobs/delete-guests", "schedule": "0 18 * * *" },
+    { "path": "/api/v1/jobs/erase-accounts", "schedule": "0 19 * * *" },
+    { "path": "/api/v1/jobs/count-achievements", "schedule": "0 20 * * *" },
+    { "path": "/api/v1/jobs/check-points", "schedule": "0 21 * * *" }
+  ]
 }

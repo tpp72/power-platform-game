@@ -25,6 +25,7 @@ const next = spawn(process.execPath, ["node_modules/next/dist/bin/next", "dev", 
     ...process.env, MONGODB_URI: uri, MONGODB_DB: "game_local", MONGODB_PURGE_URI: "",
     BETTER_AUTH_URL: `http://localhost:${port}`, BETTER_AUTH_SECRET: randomBytes(32).toString("hex"),
     REWARD_CODE_KEY: randomBytes(32).toString("base64"), CRON_SECRET: "local",
+    RESEND_API_KEY: "", EMAIL_FROM: "", // links are printed here instead of sent
   },
 });
 const stop = () => next.kill();

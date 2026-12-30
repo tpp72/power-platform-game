@@ -29,6 +29,7 @@ export async function startServer() {
   for (const [name, value] of Object.entries({
     MONGODB_URI: server.getUri(), MONGODB_DB: "test", MONGODB_PURGE_URI: "", BETTER_AUTH_URL: ORIGIN,
     BETTER_AUTH_SECRET: "test-secret-that-is-long-enough-000", REWARD_CODE_KEY: randomBytes(32).toString("base64"), CRON_SECRET: "cron",
+    RESEND_API_KEY: "", EMAIL_FROM: "",
   })) vi.stubEnv(name, value);
   vi.useFakeTimers({ toFake: ["Date"], now: new Date() });
   vi.spyOn(console, "info").mockImplementation(() => {}); // emails printed instead of sent
