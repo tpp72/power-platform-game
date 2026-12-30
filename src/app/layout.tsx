@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Anuphan, Mitr } from "next/font/google";
+import { Anuphan, Chakra_Petch } from "next/font/google";
 import { googleSans } from "./fonts";
 import "./globals.css";
 
-const display = Mitr({
-  variable: "--font-display",
-  weight: "500",
+/** Button labels. */
+const label = Chakra_Petch({
+  variable: "--font-label",
+  weight: "600",
   subsets: ["latin", "thai"],
 });
 
@@ -15,18 +16,18 @@ const body = Anuphan({
 });
 
 export const metadata: Metadata = {
-  title: "เกม Power Platform กับน้องนายน์",
+  title: "นายน์นักสืบอวกาศ",
   description:
-    "เกม 2D บนเว็บที่พาคุณช่วยน้องนายน์กู้เมืองแห่งข้อมูล พร้อมเรียนรู้ Power BI, Power Apps และ Power Automate ทีละด่าน",
+    "เกม 2D บนเว็บที่พาคุณช่วยน้องนายน์ซ่อมยานกลางกลุ่มดาว พร้อมเรียนรู้ Power BI, Power Apps และ Power Automate ทีละด่าน",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#bfe38f",
+  themeColor: "#101a5c",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="th" className={`${display.variable} ${body.variable} ${googleSans.variable}`}>
+    <html lang="th" className={`${label.variable} ${body.variable} ${googleSans.variable}`}>
       <body>{children}</body>
     </html>
   );

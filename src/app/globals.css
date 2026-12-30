@@ -1,17 +1,14 @@
 :root {
   color-scheme: light;
 
-  --ink: #17352c;
-  --ink-soft: #3b574d;
-  --grass: #bfe38f;
-  --grass-deep: #8cc763;
-  --leaf: #3f8f4f;
-  --path: #f3dca6;
-  --paper: #ffffff;
-
-  --bi: #ffc53d;
-  --apps: #f57389;
-  --automate: #5a9ff7;
+  /* สีจาก Design system ใน Figma */
+  --ink: #14205f;
+  --line-strong: #6f80ba;
+  --gold: #ffc83d;
+  --gold-dark: #c98a00;
+  --sky-top: #101a5c;
+  --sky-mid: #1d309d;
+  --sky-bottom: #3357db;
 
   --font-line-seed: "LINE Seed Sans TH", sans-serif;
 }
@@ -31,7 +28,7 @@ html {
 body {
   min-height: 100vh;
   color: var(--ink);
-  background: var(--paper);
+  background: var(--sky-top);
   font-family: var(--font-body), sans-serif;
   font-size: 1.0625rem;
   line-height: 1.7;
@@ -41,19 +38,14 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--font-display), sans-serif;
-  font-weight: 500;
+  font-family: var(--font-google-sans), sans-serif;
+  font-weight: 700;
   line-height: 1.35;
   text-wrap: balance;
 }
 
 h1 {
   font-family: var(--font-line-seed);
-  font-weight: 700;
-}
-
-h2 {
-  font-family: var(--font-google-sans), sans-serif;
 }
 
 a {
@@ -62,7 +54,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--ink);
+  outline: 3px solid #fff;
   outline-offset: 3px;
   border-radius: 6px;
 }

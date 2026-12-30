@@ -13,7 +13,7 @@ Requirement → System Design → UI/UX → Development → Integration → Test
 - Requirement และ System Design
 - Cluster `game-dev` บน Atlas รุ่น Free ที่สิงคโปร์ ใช้พัฒนาเท่านั้น ข้อจำกัดอยู่ใน System Design หัวข้อ 9.1
 - ฐานข้อมูล `game_dev` มี 29 คอลเลกชัน ส่วนโค้ดล่าสุดมี 30 เพราะเพิ่ม `rate_limit` พร้อมกฎตรวจข้อมูลและดัชนี ผ่านการทดสอบทั้งในเครื่องและบน Atlas
-- โปรเจกต์ Next.js และหน้าแรกแบบแผนที่เมืองจากทีม Frontend
+- โปรเจกต์ Next.js และหน้าแรก "นายน์นักสืบอวกาศ" ตามแบบใน Figma ยืดหดตามทุกขนาดจอ ปุ่มเริ่มเล่นและเข้าสู่ระบบยังแสดงแค่ข้อความว่ายังไม่เปิด เพราะยังไม่มีหน้าแผนที่กับหน้าเข้าสู่ระบบ
 - ตั้ง Git และเชื่อม GitHub แล้วที่ [tpp72/power-platform-game](https://github.com/tpp72/power-platform-game)
 - เว็บต่อฐานข้อมูลผ่าน `src/db/app.ts` และตรวจได้ที่ `GET /api/v1/health` ส่วน `vercel.json` ตั้งภูมิภาคสิงคโปร์ เว็บอยู่ที่ [9game.tpp72.com](https://9game.tpp72.com) (ที่อยู่เดิม `power-platform-game.vercel.app` ยังเปิดได้) และต่อ Atlas ได้แล้ว
 - เว็บบน Vercel ใช้ผู้ใช้ฐานข้อมูลที่มี Custom Role `webApp`: อ่านและเพิ่มได้ทุกคอลเลกชัน แก้ได้ 27 คอลเลกชัน ยกเว้น `point_ledger` กับ `audit_log` และลบถาวรไม่ได้ ถ้าเพิ่มคอลเลกชันใหม่ ต้องเพิ่มชื่อในสิทธิ์ `update` ของ Role นี้ด้วย
