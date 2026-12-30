@@ -18,22 +18,22 @@ const reason = "ทดสอบระบบ";
 const code = async (browser: Browser, method: string, path: string, body?: unknown) => (await browser.call(method, path, body)).error?.code;
 const audits = (action: string, id: string) => db.collection("audit_log").find({ action, "target.id": new ObjectId(id) }).toArray();
 
-test("the back office needs the role and the second step", async () => {
+test("the back office needs the role, and the second step only for those who turned it on", async () => {
   expect(await code(new Browser(), "GET", "admin/missions")).toBe("unauthenticated");
   expect(await code(await guest(), "GET", "admin/missions")).toBe("forbidden");
   const { browser, id, login } = await member(db);
   expect(await code(browser, "GET", "admin/missions")).toBe("forbidden");
   await db.collection("user_profile").updateOne({ _id: id }, { $set: { role: "editor" } });
-  expect((await browser.call("GET", "admin/missions")).error).toMatchObject({ code: "two_factor_required", details: { enrolled: false } });
+  await browser.ok("GET", "admin/missions"); // the second step is optional
   const { totpURI, backupCodes } = await browser.ok<{ totpURI: string; backupCodes: string[] }>("POST", "auth/two-factor/enable", { password: login.password });
-  expect(await code(browser, "GET", "admin/missions")).toBe("two_factor_required"); // enrolling is not enough
+  await browser.ok("GET", "admin/missions"); // not on until a first code is entered
   await browser.ok("POST", "auth/two-factor/verify-totp", { code: totp(totpURI) });
   await browser.ok("GET", "admin/missions");
   expect(await code(browser, "GET", "admin/players")).toBe("forbidden"); // Admin only
 
   // A session that began without a code, as after signing in with Google.
   await db.collection("session").updateMany({ userId: (await db.collection("user").findOne({ email: login.email }))!._id }, { $set: { twoFactorVerified: false } });
-  expect((await browser.call("GET", "admin/missions")).error?.details).toEqual({ enrolled: true });
+  expect(await code(browser, "GET", "admin/missions")).toBe("two_factor_required");
   for (const path of ["disable", "generate-backup-codes", "get-totp-uri"]) {
     expect((await browser.call("POST", `auth/two-factor/${path}`, { password: login.password })).status).toBe(403);
   }
@@ -51,6 +51,11 @@ test("the back office needs the role and the second step", async () => {
   expect(await code(other, "GET", "me")).toBe("unauthenticated");
   await other.ok("POST", "auth/two-factor/verify-totp", { code: totp(totpURI) });
   await other.ok("GET", "admin/missions");
+  // Turned off again, a password is enough.
+  await other.ok("POST", "auth/two-factor/disable", { password: login.password });
+  const later = new Browser();
+  await later.ok("POST", "auth/sign-in/email", login);
+  await later.ok("GET", "admin/missions");
 });
 
 test("a mission is written, tried, reviewed by someone else and played", async () => {

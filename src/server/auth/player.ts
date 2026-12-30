@@ -17,7 +17,7 @@ export interface Player {
 /**
  * public: no session is read. optional: a session is used when there is one. read: signed in.
  * write: also not suspended. play: also accepted the current terms, unless a Guest.
- * staff: an Editor or Admin whose second step may still be missing. editor, admin: with the second step confirmed.
+ * staff: an Editor or Admin. editor, admin: also with the second step confirmed, for those who turned it on.
  */
 export type Access = "public" | "optional" | "read" | "write" | "play" | "staff" | "editor" | "admin";
 export type SignedIn = Exclude<Access, "public" | "optional">;
@@ -51,8 +51,8 @@ export async function requirePlayer(data: Data, headers: Headers, access: Signed
   }
   if (access === "staff" || access === "editor" || access === "admin") {
     if (profile.role !== "admin" && (profile.role !== "editor" || access === "admin")) throw forbidden("forbidden", "ไม่มีสิทธิ์ใช้หลังบ้านส่วนนี้");
-    if (access !== "staff" && !(user.twoFactorEnabled && session.session.twoFactorVerified)) {
-      throw forbidden("two_factor_required", "ยืนยันตัวตน 2 ขั้นก่อนเข้าหลังบ้าน", { enrolled: Boolean(user.twoFactorEnabled) });
+    if (access !== "staff" && user.twoFactorEnabled && !session.session.twoFactorVerified) {
+      throw forbidden("two_factor_required", "ยืนยันตัวตน 2 ขั้นก่อนเข้าหลังบ้าน");
     }
   }
   return { id: profile._id, profile, email: profile.is_guest ? null : user.email, cookies: renewed.getSetCookie() };

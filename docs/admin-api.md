@@ -7,17 +7,22 @@
 ## เข้าหลังบ้านครั้งแรก
 
 1. สมัครในเกมและยืนยันอีเมล ในเครื่องให้กดลิงก์ที่พิมพ์ใน Terminal ของ `dev:local`
-2. ตั้ง Admin คนแรกด้วย `npm run admin:grant:local -- you@example.com` ส่วนบน Atlas ใช้ `npm run admin:grant -- you@example.com` คนต่อไปตั้งที่ `PATCH roles/{id}`
-3. `POST auth/two-factor/enable` ส่ง `{ "password": "…" }` ได้ `totpURI` สำหรับทำ QR และ `backupCodes` ผู้ที่เข้าด้วย Google หรือ Facebook ไม่ต้องส่งรหัสผ่าน
-4. ให้สแกน QR เดียวกันด้วยเครื่องสำรองอีก 1 เครื่อง และเก็บรหัสสำรองไว้
-5. `POST auth/two-factor/verify-totp` ส่ง `{ "code": "123456" }` แล้วใช้หลังบ้านได้
+2. ตั้ง Admin คนแรกด้วย `npm run admin:grant:local -- you@example.com` ส่วนบน Atlas ใช้ `npm run admin:grant -- you@example.com` คนต่อไปตั้งที่ `PATCH roles/{id}` แล้วเข้าหลังบ้านได้เลย
 
-ครั้งต่อไป
+### ยืนยันตัวตน 2 ขั้น (เลือกเปิดเอง)
+
+ไม่บังคับ แต่ผู้ที่เปิดแล้วต้องใส่รหัสทุกครั้งที่เข้าใหม่ แนะนำให้ Admin เปิด เพราะหลังบ้านแก้แต้ม รางวัล และสิทธิ์ได้
+
+1. `POST auth/two-factor/enable` ส่ง `{ "password": "…" }` ได้ `totpURI` สำหรับทำ QR และ `backupCodes` ผู้ที่เข้าด้วย Google หรือ Facebook ไม่ต้องส่งรหัสผ่าน
+2. ให้สแกน QR เดียวกันด้วยเครื่องสำรองอีก 1 เครื่อง และเก็บรหัสสำรองไว้
+3. `POST auth/two-factor/verify-totp` ส่ง `{ "code": "123456" }` จึงถือว่าเปิด
+
+ปิดได้ด้วย `POST auth/two-factor/disable` ส่ง `{ "password": "…" }` ในเซสชันที่ใส่รหัสแล้ว
+
+เมื่อเปิดแล้ว ครั้งต่อไป
 
 - **เข้าด้วยอีเมล:** `auth/sign-in/email` ตอบ `twoFactorRedirect: true` ให้ถามรหัส แล้วเรียก `auth/two-factor/verify-totp`
 - **เข้าด้วย Google หรือ Facebook:** API หลังบ้านตอบ `two_factor_required` ให้ถามรหัส แล้วเรียก `POST admin/verify` ส่ง `{ "code": "123456" }` หรือ `{ "backup_code": "…" }`
-
-เมื่อได้ `two_factor_required` ให้ดู `details.enrolled` หากเป็น `false` ให้พาไปลงทะเบียนตามข้อ 3
 
 ## กติกาที่ใช้ทุกหน้า
 
@@ -135,7 +140,7 @@
 
 | รหัส | สถานะ | ความหมาย |
 | --- | --- | --- |
-| `two_factor_required` | 403 | ยังไม่ได้ยืนยัน 2 ขั้นในเซสชันนี้ |
+| `two_factor_required` | 403 | เปิดยืนยัน 2 ขั้นไว้ แต่ยังไม่ได้ใส่รหัสในเซสชันนี้ |
 | `own_work` | 403, 409 | ตรวจงานตนเอง หรือเปลี่ยนสิทธิ์ตนเอง |
 | `wrong_code` | 422 | รหัส 6 หลักหรือรหัสสำรองผิด |
 | `content_invalid` | 422 | เนื้อหายังไม่พร้อม ดู `details.problems` หรือ `details.errors` |

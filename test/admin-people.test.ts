@@ -71,7 +71,7 @@ test("roles change with a reason, never one's own, and two Admins cannot remove 
   const role = (by: typeof admin, who: ObjectId, to: string) => by.browser.call("PATCH", `admin/roles/${who}`, { role: to, reason });
   expect((await role(admin, admin.id, "player")).error?.code).toBe("own_work");
   expect((await role(admin, id, "editor")).status).toBe(200);
-  expect(await code(browser, "GET", "admin/missions")).toBe("two_factor_required");
+  await browser.ok("GET", "admin/missions");
   expect((await admin.browser.ok<any>("GET", "admin/roles")).items.map((p: any) => p.id)).toContain(me.id);
   expect((await role(admin, id, "player")).status).toBe(200);
   expect(await code(browser, "GET", "admin/missions")).toBe("forbidden");
