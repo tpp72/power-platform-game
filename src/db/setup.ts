@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from "node:util";
 import type { Db } from "mongodb";
-import { collections, indexesFor, LOCKS, validatorFor } from "./collections.ts";
+import { authIndexes, collections, indexesFor, LOCKS, validatorFor } from "./collections.ts";
 
 export interface SetupReport {
   created: string[];
@@ -32,6 +32,9 @@ export async function setupDatabase(db: Db): Promise<SetupReport> {
       if (!declared.has(found.name)) report.unknownIndexes.push(`${name}.${found.name}`);
     }
   }
+
+  // Creates the collection too when it is not there yet.
+  for (const [name, indexes] of Object.entries(authIndexes)) await db.collection(name).createIndexes(indexes);
 
   const now = new Date();
   for (const name of LOCKS) {

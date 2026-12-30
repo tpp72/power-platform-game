@@ -1,6 +1,6 @@
 # สถานะงาน
 
-อัปเดต 29 ธันวาคม 2026
+อัปเดต 30 ธันวาคม 2026
 
 ต้นฉบับเอกสาร: [Requirement](https://claude.ai/artifact/FqoxBJdT638TKvVpUvdrWN) และ [System Design](https://claude.ai/artifact/MeQ6qrbH7Xd2Bo8WMRNpp6)
 
@@ -12,22 +12,32 @@ Requirement → System Design → UI/UX → Development → Integration → Test
 
 - Requirement และ System Design
 - Cluster `game-dev` บน Atlas รุ่น Free ที่สิงคโปร์ ใช้พัฒนาเท่านั้น ข้อจำกัดอยู่ใน System Design หัวข้อ 9.1
-- ฐานข้อมูล `game_dev` มี 29 คอลเลกชัน พร้อมกฎตรวจข้อมูลและดัชนี ผ่านการทดสอบทั้งในเครื่องและบน Atlas
+- ฐานข้อมูล `game_dev` มี 29 คอลเลกชัน ส่วนโค้ดล่าสุดมี 30 เพราะเพิ่ม `rate_limit` พร้อมกฎตรวจข้อมูลและดัชนี ผ่านการทดสอบทั้งในเครื่องและบน Atlas
 - โปรเจกต์ Next.js และหน้าแรกแบบแผนที่เมืองจากทีม Frontend
 - ตั้ง Git และเชื่อม GitHub แล้วที่ [tpp72/power-platform-game](https://github.com/tpp72/power-platform-game)
 - เว็บต่อฐานข้อมูลผ่าน `src/db/app.ts` และตรวจได้ที่ `GET /api/v1/health` ส่วน `vercel.json` ตั้งภูมิภาคสิงคโปร์ เว็บอยู่ที่ [power-platform-game.vercel.app](https://power-platform-game.vercel.app) และต่อ Atlas ได้แล้ว
 - เว็บบน Vercel ใช้ผู้ใช้ฐานข้อมูลที่มี Custom Role `webApp`: อ่านและเพิ่มได้ทุกคอลเลกชัน แก้ได้ 27 คอลเลกชัน ยกเว้น `point_ledger` กับ `audit_log` และลบถาวรไม่ได้ ถ้าเพิ่มคอลเลกชันใหม่ ต้องเพิ่มชื่อในสิทธิ์ `update` ของ Role นี้ด้วย
 
-## ยังไม่ได้ทำ เรียงตามลำดับที่แนะนำ
+- API ของผู้เล่นครบตาม System Design หัวข้อ 6.1: Guest และบัญชี แผนที่ ช่วงวิ่ง ภารกิจ แต้ม Level อันดับ Achievement กิจกรรม และรางวัล วิธีเรียกอยู่ใน [api.md](api.md)
+- งานตามเวลา 4 งานที่ `GET /api/v1/jobs/{ชื่อ}`: `expire-attempts`, `delete-guests`, `erase-accounts` และ `check-points`
+- `npm run dev:local` เปิดทั้งระบบในเครื่องพร้อมข้อมูลตัวอย่าง 18 ด่าน 36 ภารกิจ (ไม่ใช่โจทย์จริง)
 
-ผู้ใช้สั่งพักไว้ก่อน ให้ถามก่อนเริ่มข้อแรก
+## ต้องทำก่อนใช้ API บน Vercel
 
-1. ชั้นเข้าถึงข้อมูล: อ่าน เขียน Soft Delete และกู้คืน ที่เติม `deleted_at: null` และบังคับรหัสผู้เล่นให้เอง
-2. ผู้ใช้ฐานข้อมูลแยกสำหรับงานลบ Guest ถาวร เพราะ Role `webApp` ลบไม่ได้ ส่วน `.env.local` ยังใช้ผู้ใช้ที่มีสิทธิ์เต็ม
-3. API Contract ให้ทีม Frontend ทำก่อนข้อ 1 ได้ หากทีมนั้นพร้อมเริ่ม
-4. การคิดแต้ม โบนัส Level และอันดับ
-5. Better Auth และการเปลี่ยนจาก Guest เป็น Player
-6. Game API, Admin API และงานตามเวลา
+1. รัน `npm run db:setup` กับ Atlas เพื่อเพิ่ม `rate_limit` ฟิลด์ใหม่ของ `attempt` และดัชนีของ Better Auth แล้วรัน `npm run db:seed` หากต้องการข้อมูลตัวอย่าง
+2. เพิ่มสิทธิ์ใน Role `webApp`: `update` ที่ `rate_limit` และ `update` กับ `remove` ที่ `user`, `session`, `account`, `verification`
+3. สร้างผู้ใช้ฐานข้อมูลที่ลบได้ แล้วใส่เป็น `MONGODB_PURGE_URI` หากไม่มี Guest จะลบข้อมูลไม่ได้
+4. ใส่ `BETTER_AUTH_SECRET`, `CRON_SECRET` และ `REWARD_CODE_KEY` ใน Vercel ตาม `.env.example`
+5. ตั้งตัวเรียกงานตามเวลา: ทุก 5 นาที ทุกชั่วโมง ทุกวัน และทุกคืน ตามลำดับ ยังไม่ได้ใส่ใน `vercel.json` เพราะแผน Hobby ตั้งถี่กว่าวันละครั้งไม่ได้และจะ Deploy ไม่ผ่าน
+
+## ยังไม่ได้ทำ
+
+1. Admin API ทั้งหมดตามหัวข้อ 6.2 รวมยืนยันตัวตน 2 ขั้น การกู้คืน และนำเข้า Excel
+2. ส่งอีเมลจริง จุดต่ออยู่ที่ `src/server/auth/email.ts` และ `config.ts`
+3. ขั้นแบบ `fix` ตรวจด้วยการเทียบผืนงานไปก่อน ต้องเปลี่ยนไปรัน `sim-core` เมื่อมีแล้ว
+4. CAPTCHA ตอนเริ่มเป็น Guest และการนับ Achievement ใหม่จากประวัติเดิม
+5. ขยายรายการคำต้องห้ามใน `src/server/account/nickname.ts` และใส่เวอร์ชันข้อกำหนดจริงใน `config.ts`
+6. Load test
 
 ## พิสูจน์แล้วบน Atlas
 
