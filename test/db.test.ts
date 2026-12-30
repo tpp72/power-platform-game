@@ -16,7 +16,7 @@ beforeAll(async () => {
   client = createClient(server.getUri());
   db = client.db("test");
   const report = await setupDatabase(db);
-  expect(report.created).toHaveLength(29);
+  expect(report.created).toHaveLength(30);
 });
 
 afterAll(async () => {

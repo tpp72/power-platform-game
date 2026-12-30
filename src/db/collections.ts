@@ -92,7 +92,7 @@ export const collections: Record<string, CollectionDef> = {
       reason: textOrNull,
       at: date,
     },
-    indexes: [index({ target: 1, at: -1 })],
+    indexes: [index({ "target.id": 1, at: -1 })],
   },
 
   // ---- Content ----
@@ -217,24 +217,33 @@ export const collections: Record<string, CollectionDef> = {
       clue_cost: int(),
       last_seen_at: date,
       status: oneOf("active", "finished"),
+      finished_at: dateOrNull,
+      result: { bsonType: ["object", "null"] }, // summary shown on the result page, written once at the end
       steps: list(
         strict({
           step_no: stepNo,
           opened_at: dateOrNull,
           deadline_at: dateOrNull,
+          answered_at: dateOrNull,
           draft: any,
           answer: any,
           is_correct: { bsonType: ["bool", "null"] },
           points: int(),
-        }),
+        }, ["answered_at"]), // rounds stored before this field existed stay valid
         MAX_STEPS,
       ),
     },
-    rules: [stepNumbersAreUnique, canvasFits("draft"), canvasFits("answer")],
+    rules: [
+      stepNumbersAreUnique,
+      canvasFits("draft"),
+      canvasFits("answer"),
+      { $eq: [{ $eq: ["$status", "finished"] }, { $ne: ["$finished_at", null] }] },
+    ],
     indexes: [
       unique({ user_id: 1, stage_id: 1 }, { status: "active" }),
       unique({ user_id: 1, stage_id: 1, round_no: 1 }),
       index({ last_seen_at: 1 }, { status: "active" }),
+      index({ created_at: 1 }), // reports
     ],
   },
 
@@ -371,11 +380,29 @@ export const collections: Record<string, CollectionDef> = {
   },
 
   // ---- Internal ----
+  rate_limit: {
+    softDelete: false,
+    fields: { key: text(200), count: int(), expires_at: date },
+    // Counters are the only game rows MongoDB removes by itself.
+    indexes: [unique({ key: 1 }), { key: { expires_at: 1 }, expireAfterSeconds: 0 }],
+  },
   system_lock: {
     softDelete: false,
     fields: { name: text(80), version: int() },
     indexes: [unique({ name: 1 })],
   },
+};
+
+/**
+ * Better Auth owns these collections, but version 1.7 cannot create its indexes with the mongodb 8 driver.
+ * The names match the ones it looks for, so it accepts them as its own.
+ */
+export const authIndexes: Record<string, IndexDescription[]> = {
+  user: [{ key: { email: 1 }, name: "user_email_uidx", unique: true }],
+  session: [{ key: { token: 1 }, name: "session_token_uidx", unique: true }, { key: { userId: 1 }, name: "session_userId_idx" }],
+  account: [{ key: { userId: 1 }, name: "account_userId_idx" }],
+  twoFactor: [{ key: { userId: 1 }, name: "twoFactor_userId_idx" }, { key: { secret: 1 }, name: "twoFactor_secret_idx" }],
+  verification: [{ key: { identifier: 1 }, name: "verification_identifier_idx" }],
 };
 
 /** Rows that must exist before the app runs. */

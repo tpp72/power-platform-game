@@ -23,7 +23,8 @@ const answerStep = (step_no: number, extra: Document = {}) => ({
 const attempt = (extra: Document = {}) =>
   live({
     user_id: oid(), stage_id: oid(), mission_version_id: oid(), rule_version_id: oid(), round_no: 1,
-    clue_cost: 0, last_seen_at: now(), status: "active", steps: [answerStep(1)], ...extra,
+    clue_cost: 0, last_seen_at: now(), status: "active", finished_at: null, result: null,
+    steps: [answerStep(1)], ...extra,
   });
 const ledger = (extra: Document = {}) =>
   row({
@@ -103,7 +104,7 @@ export const checks: Record<string, Check> = {
         db.collection("attempt").insertOne(attempt({ user_id, stage_id, round_no: i + 1 }))),
     );
     assert.equal(results.filter((r) => r.status === "fulfilled").length, 1);
-    await db.collection("attempt").updateOne({ user_id, stage_id }, { $set: { status: "finished" } });
+    await db.collection("attempt").updateOne({ user_id, stage_id }, { $set: { status: "finished", finished_at: now() } });
     await db.collection("attempt").insertOne(attempt({ user_id, stage_id, round_no: 99 }));
   },
 
