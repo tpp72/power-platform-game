@@ -24,11 +24,18 @@ export function authEnv(env: Record<string, string | undefined> = process.env) {
   };
 }
 
+/** Null until both values are set; nothing is sent then. */
+export function emailEnv(env: Record<string, string | undefined> = process.env) {
+  const apiKey = env.RESEND_API_KEY?.trim();
+  const from = env.EMAIL_FROM?.trim();
+  return apiKey && from ? { apiKey, from } : null;
+}
+
 export function publicConfig(): PublicConfig {
   const { google, facebook } = authEnv();
   return {
     terms_version: TERMS_VERSION,
     sign_in: { email: true, google: Boolean(google), facebook: Boolean(facebook) },
-    email_delivery: false,
+    email_delivery: emailEnv() !== null,
   };
 }
